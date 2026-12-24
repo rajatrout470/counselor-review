@@ -1,0 +1,117 @@
+/**
+ * A day relative to today: 0 is today, 3 is in three days, -9 was nine days ago.
+ * Records use relative days so the demo never goes out of date.
+ */
+export type Day = number;
+
+/**
+ * A value and where it came from. Fields that can disagree hold a list of
+ * these: an empty list means missing, and different values mean a conflict.
+ */
+export interface Recorded<T> {
+  value: T;
+  source: string;
+}
+
+export type Stage =
+  | "mcat-prep"
+  | "essays"
+  | "submitted"
+  | "interviewing"
+  | "decision";
+
+export type TargetDegree = "MD" | "DO" | "MD/PhD";
+
+export interface Profile {
+  homeState: string | null;
+  /** As the student described it, so it can be out of date. */
+  status: string;
+  school: string;
+  degree: string;
+  gpa: Recorded<number>[];
+  /** Year and month, such as "2027-05". */
+  graduation: Recorded<string>[];
+  mcatScores: Recorded<number>[];
+  mcatTestDay: Day | null;
+}
+
+export interface Activity {
+  /** As the student typed it. Usually a number, sometimes "about 200 hrs??". */
+  hours: string;
+  detail: string;
+}
+
+export interface Experience {
+  clinical: Activity | null;
+  research: Activity | null;
+  volunteering: Activity | null;
+  leadership: string | null;
+  awards: string | null;
+  employment: string | null;
+}
+
+export interface Goals {
+  degree: TargetDegree;
+  reapplicant: boolean;
+  /** The year the student applies. They start medical school the year after. */
+  cycle: number;
+  specialties: string[];
+  targets: string[];
+}
+
+/** The student's own words from the intake form. */
+export interface Answers {
+  goal: string | null;
+  values: string | null;
+  helpWanted: string | null;
+}
+
+/** Something the student owes the counselor. */
+export interface Task {
+  title: string;
+  dueDay: Day;
+  done: boolean;
+}
+
+/** A date set by someone else, such as a school or the MCAT. */
+export interface Deadline {
+  title: string;
+  day: Day;
+  done: boolean;
+}
+
+export interface Interview {
+  school: string;
+  day: Day;
+}
+
+/** An upcoming session with the counselor. */
+export interface Session {
+  day: Day;
+  /** 24-hour time, such as "16:00". */
+  time: string;
+  topic: string;
+}
+
+/** Sessions and check-ins count as contact with the student. Notes do not. */
+export interface LogEntry {
+  day: Day;
+  kind: "session" | "check-in" | "note";
+  text: string;
+}
+
+export interface Student {
+  id: string;
+  name: string;
+  pronouns: string;
+  stage: Stage;
+  profile: Profile;
+  experience: Experience;
+  goals: Goals;
+  answers: Answers;
+  tasks: Task[];
+  deadlines: Deadline[];
+  interviews: Interview[];
+  sessions: Session[];
+  log: LogEntry[];
+}
