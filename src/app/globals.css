@@ -4,11 +4,36 @@
   --font-sans: var(--font-geist-sans);
 
   --color-ground: #eef0ef;
+  --color-inset: #f4f5f4;
+  --color-line: #e6e9e7;
   --color-ink: #161714;
+  --color-soft: #3d433f;
   --color-muted: #59605c;
+  --color-lime: #b5ee57;
+  --color-forest: #0f4a38;
+
+  --color-now: #d8400f;
+  --color-week: #d99a06;
+  --color-track: #2f8f5b;
+
+  --radius-panel: 28px;
 }
 
 body {
   background: var(--color-ground);
   color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@utility stripes-lime {
+  background: repeating-linear-gradient(135deg, #b5ee57 0 5px, #a3dd42 5px 8px);
+}
+
+@utility stripes-empty {
+  background: repeating-linear-gradient(135deg, #dfe3e0 0 3px, #f0f2f1 3px 7px);
 }
