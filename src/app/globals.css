@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+
+  --color-ground: #eef0ef;
+  --color-ink: #161714;
+  --color-muted: #59605c;
+}
+
+body {
+  background: var(--color-ground);
+  color: var(--color-ink);
+}
