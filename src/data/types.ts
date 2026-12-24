@@ -5,12 +5,13 @@
 export type Day = number;
 
 /**
- * A value and where it came from. Fields that can disagree hold a list of
+ * A value, where it came from and when it was recorded. Fields that can disagree hold a list of
  * these: an empty list means missing, and different values mean a conflict.
  */
 export interface Recorded<T> {
   value: T;
   source: string;
+  recordedDay: Day;
 }
 
 export type Stage =
@@ -24,7 +25,7 @@ export type TargetDegree = "MD" | "DO" | "MD/PhD";
 
 export interface Profile {
   homeState: string | null;
-  /** As the student described it, so it can be out of date. */
+  /** As described on the intake form, so it can be out of date. */
   status: string;
   school: string;
   degree: string;
@@ -68,6 +69,8 @@ export interface Answers {
 
 /** Something the student owes the counselor. */
 export interface Task {
+  /** Unique across all students. */
+  id: string;
   title: string;
   dueDay: Day;
   done: boolean;
@@ -75,6 +78,8 @@ export interface Task {
 
 /** A date set by someone else, such as a school or the MCAT. */
 export interface Deadline {
+  /** Unique across all students. */
+  id: string;
   title: string;
   day: Day;
   done: boolean;
@@ -105,6 +110,8 @@ export interface Student {
   name: string;
   pronouns: string;
   stage: Stage;
+  /** When the student filled in the intake form. */
+  intakeDay: Day;
   profile: Profile;
   experience: Experience;
   goals: Goals;
