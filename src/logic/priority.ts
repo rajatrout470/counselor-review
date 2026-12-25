@@ -1,4 +1,4 @@
-import type { Student } from "@/data/types";
+import type { Day, Student } from "@/data/types";
 import { findDataIssues } from "./dataChecks";
 
 export type Group = "now" | "week" | "track";
@@ -40,6 +40,8 @@ const MAX_LATE_POINTS = 15;
 
 const SOON_DAYS = 7;
 const QUIET_DAYS = 21;
+/** Prep from longer ago was probably for an earlier interview. */
+const PREP_LASTS_DAYS = 14;
 
 const NOW_SCORE = 50;
 const WEEK_SCORE = 20;
@@ -56,6 +58,11 @@ function isSoon(day: number): boolean {
   return day >= 0 && day <= SOON_DAYS;
 }
 
+/** Prep has to be the day before at the latest, unless the interview is today. */
+export function lastPrepDay(interviewDay: Day): Day {
+  return Math.max(interviewDay - 1, 0);
+}
+
 export function getPriority(student: Student, today: Date): Priority {
   const reasons: Reason[] = [];
 
@@ -64,7 +71,7 @@ export function getPriority(student: Student, today: Date): Priority {
     .sort((a, b) => a.day - b.day)[0];
   if (interview) {
     const isPrepared = student.sessions.some(
-      (s) => /prep/i.test(s.topic) && s.day >= 0 && s.day <= interview.day,
+      (s) => /prep/i.test(s.topic) && s.day >= -PREP_LASTS_DAYS && s.day <= lastPrepDay(interview.day),
     );
     if (!isPrepared) {
       reasons.push({

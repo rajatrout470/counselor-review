@@ -35,6 +35,18 @@ describe("getPriority", () => {
     expect(getPriority(tooLate, today).group).toBe("now");
   });
 
+  it("ignores prep on the day of the interview", () => {
+    const maya = find("maya-okafor");
+    const sameDay = { ...maya, sessions: [{ day: 3, time: "15:00", topic: "Interview prep" }] };
+    expect(getPriority(sameDay, today).group).toBe("now");
+  });
+
+  it("remembers prep that already happened", () => {
+    const maya = find("maya-okafor");
+    const prepared = { ...maya, sessions: [{ day: -1, time: "15:00", topic: "Interview prep" }] };
+    expect(getPriority(prepared, today).reasons.map((r) => r.kind)).toEqual(["no-session"]);
+  });
+
   it("counts only the latest of several overdue tasks", () => {
     const late = (id: string, dueDay: number) => ({ id, title: id, dueDay, done: false });
     const student = { ...calm, tasks: [late("a", -2), late("b", -6), late("c", -1)] };
