@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { GroupDot } from "@/components/GroupDot";
 import { STAGE_LABELS, type CaseloadEntry } from "@/logic/caseload";
 import { formatDay } from "@/logic/dates";
@@ -81,7 +82,11 @@ export function StudentList({ title, entries, showIssues, reviewed, onToggleRevi
               <td className={CELL}>
                 <label className="flex min-h-11 cursor-pointer items-center">{checkbox(row)}</label>
               </td>
-              <th scope="row" className={`${CELL} font-medium`}>{row.name}</th>
+              <th scope="row" className={`${CELL} font-medium`}>
+                <Link href={`/review/${row.id}`} className="flex min-h-11 items-center underline-offset-4 hover:underline">
+                  {row.name}
+                </Link>
+              </th>
               <td className={CELL}>{why(row)}</td>
               <td className={`${CELL} text-soft`}>{row.stage}</td>
               <td className={`${CELL} whitespace-nowrap text-soft`}>{row.nextSession}</td>
@@ -93,16 +98,16 @@ export function StudentList({ title, entries, showIssues, reviewed, onToggleRevi
       <ul className="md:hidden">
         {rows.map((row) => (
           <li key={row.id} className="border-t border-line">
-            <label className="flex cursor-pointer gap-3.5 py-3">
-              <span className="pt-0.5">{checkbox(row)}</span>
-              <span className="min-w-0 flex-1">
+            <div className="flex">
+              <label className="flex-none cursor-pointer py-3.5 pr-3.5">{checkbox(row)}</label>
+              <Link href={`/review/${row.id}`} className="min-w-0 flex-1 py-3">
                 <span className="flex justify-between gap-3">
                   <span className="font-medium">{row.name}</span>
                   <span className="text-sm text-muted">{row.stage}</span>
                 </span>
                 {why(row)}
-              </span>
-            </label>
+              </Link>
+            </div>
           </li>
         ))}
       </ul>

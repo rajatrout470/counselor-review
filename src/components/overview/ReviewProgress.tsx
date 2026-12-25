@@ -1,11 +1,15 @@
+import Link from "next/link";
+import { buttonStyles } from "@/components/buttonStyles";
+import type { Student } from "@/data/types";
+
 interface Props {
   reviewed: number;
   total: number;
   /** The most urgent student not reviewed yet. */
-  nextName: string | undefined;
+  next: Student | undefined;
 }
 
-export function ReviewProgress({ reviewed, total, nextName }: Props) {
+export function ReviewProgress({ reviewed, total, next }: Props) {
   return (
     <section className="flex flex-col justify-between gap-6 rounded-panel bg-white p-6">
       <div>
@@ -19,9 +23,12 @@ export function ReviewProgress({ reviewed, total, nextName }: Props) {
           <div className="h-full rounded-full bg-forest" style={{ width: `${(reviewed / total) * 100}%` }} />
         </div>
         <p className="mt-2.5 text-[15px] text-muted">
-          {nextName ? `Next up: ${nextName}` : "You are done for this week."}
+          {next ? `Next up: ${next.name}` : "You are done for this week."}
         </p>
       </div>
+      <Link href={next ? `/review/${next.id}` : "/review"} className={buttonStyles.primary}>
+        {!next ? "Look back" : reviewed === 0 ? "Start review" : "Continue review"}
+      </Link>
     </section>
   );
 }

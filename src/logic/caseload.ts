@@ -52,6 +52,7 @@ export function buildCaseload(students: Student[], today: Date): CaseloadEntry[]
 
 export interface UpcomingEvent {
   key: string;
+  studentId: string;
   day: Day;
   name: string;
   text: string;
@@ -63,9 +64,9 @@ export function getUpcoming(caseload: CaseloadEntry[], lastDay: Day): UpcomingEv
     .flatMap(({ student }) => {
       const { id, name } = student;
       return [
-        ...student.interviews.map((i) => ({ key: `${id}-interview-${i.day}`, day: i.day, name, text: `Interview, ${i.school}` })),
-        ...student.deadlines.filter((d) => !d.done).map((d) => ({ key: d.id, day: d.day, name, text: d.title })),
-        ...student.sessions.map((s) => ({ key: `${id}-session-${s.day}-${s.time}`, day: s.day, name, text: `${formatTime(s.time)} session: ${s.topic}` })),
+        ...student.interviews.map((i) => ({ key: `${id}-interview-${i.day}`, studentId: id, day: i.day, name, text: `Interview, ${i.school}` })),
+        ...student.deadlines.filter((d) => !d.done).map((d) => ({ key: d.id, studentId: id, day: d.day, name, text: d.title })),
+        ...student.sessions.map((s) => ({ key: `${id}-session-${s.day}-${s.time}`, studentId: id, day: s.day, name, text: `${formatTime(s.time)} session: ${s.topic}` })),
       ];
     })
     .filter((event) => event.day >= 0 && event.day <= lastDay)

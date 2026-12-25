@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
+import { Suspense } from "react";
+import { AppHeader } from "@/components/AppHeader";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,7 +14,12 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={GeistSans.variable}>
-      <body>{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        <Suspense fallback={<div className="h-20" />}>
+          <AppHeader />
+        </Suspense>
+        {children}
+      </body>
     </html>
   );
 }
