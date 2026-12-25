@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { students } from "@/data/students";
 import { buildCaseload, getUpcoming, GROUP_LABELS, type CaseloadEntry } from "@/logic/caseload";
 import { formatDay } from "@/logic/dates";
 import { useNow } from "@/store/useNow";
 import { useReviewed } from "@/store/useReviewed";
+import { useStudents } from "@/store/useStudents";
 import { GroupMenu, GroupTiles, type Filter, type Tile } from "./GroupTiles";
 import { NextSevenDays } from "./NextSevenDays";
 import { ReviewProgress } from "./ReviewProgress";
@@ -41,8 +41,9 @@ export function Overview() {
 
 function OverviewContent({ now }: { now: Date }) {
   const [filter, setFilter] = useState<Filter>("now");
-  const { reviewed, toggle } = useReviewed(now);
-  const caseload = useMemo(() => buildCaseload(students, now), [now]);
+  const { reviewed, setReviewed } = useReviewed(now);
+  const { students } = useStudents(now);
+  const caseload = useMemo(() => buildCaseload(students, now), [students, now]);
 
   const tiles: Tile[] = FILTERS.map((f) => {
     const entries = caseload.filter((e) => matches(e, f));
@@ -88,7 +89,7 @@ function OverviewContent({ now }: { now: Date }) {
               entries={caseload.filter((e) => matches(e, filter))}
               showIssues={filter === "issues"}
               reviewed={reviewed}
-              onToggleReviewed={toggle}
+              onToggleReviewed={(id) => setReviewed([id], !reviewed.has(id))}
               today={now}
             />
           </div>

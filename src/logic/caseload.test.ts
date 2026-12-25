@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { students } from "@/data/students";
 import { buildCaseload, getUpcoming } from "./caseload";
+import { avoidWeekends } from "./dates";
 
 const today = new Date(2026, 11, 24);
-const caseload = buildCaseload(students, today);
+const caseload = buildCaseload(students.map((s) => avoidWeekends(s, today)), today);
 
 describe("buildCaseload", () => {
   it("puts the most urgent students first and breaks ties by the sooner date", () => {

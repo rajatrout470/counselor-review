@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { students } from "@/data/students";
-import { avoidWeekends, formatDay, formatTime, toDate } from "./dates";
+import { avoidWeekends, daysBetween, formatDay, formatTime, shiftDays, toDate, toIsoDate } from "./dates";
 
 const thursday = new Date(2026, 11, 24);
 const owen = students.find((s) => s.id === "owen-brandt")!;
@@ -29,5 +29,20 @@ describe("dates", () => {
         }
       }
     }
+  });
+
+  it("counts days between a saved date and today", () => {
+    expect(toIsoDate(thursday)).toBe("2026-12-24");
+    expect(daysBetween("2026-12-24", thursday)).toBe(0);
+    expect(daysBetween("2026-12-21", thursday)).toBe(3);
+    expect(daysBetween("not a date", thursday)).toBeNaN();
+  });
+
+  it("moves every date when days have passed", () => {
+    const later = shiftDays(owen, -2);
+    expect(later.tasks[0].dueDay).toBe(-11);
+    expect(later.sessions[0].day).toBe(14);
+    expect(later.log[0].day).toBe(-26);
+    expect(later.profile.mcatScores[1].recordedDay).toBe(-26);
   });
 });

@@ -1,6 +1,6 @@
 import type { Day, Stage, Student } from "@/data/types";
 import { findDataIssues, type DataIssue } from "./dataChecks";
-import { avoidWeekends, formatTime } from "./dates";
+import { formatTime } from "./dates";
 import { getPriority, type Group, type Priority } from "./priority";
 
 export const GROUP_LABELS: Record<Group, string> = {
@@ -36,14 +36,11 @@ function nextFixedDay({ interviews, deadlines }: Student): Day {
 /** Every student, most urgent first. */
 export function buildCaseload(students: Student[], today: Date): CaseloadEntry[] {
   return students
-    .map((original) => {
-      const student = avoidWeekends(original, today);
-      return {
-        student,
-        priority: getPriority(student, today),
-        issues: findDataIssues(student, today),
-      };
-    })
+    .map((student) => ({
+      student,
+      priority: getPriority(student, today),
+      issues: findDataIssues(student, today),
+    }))
     .sort((a, b) => {
       if (a.priority.score !== b.priority.score) return b.priority.score - a.priority.score;
       const dayA = nextFixedDay(a.student);

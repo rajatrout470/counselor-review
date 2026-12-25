@@ -1,8 +1,47 @@
-import type { Day, Student } from "@/data/types";
+import type { Day, Recorded, Student } from "@/data/types";
 
 /** The calendar date for a relative day, at midnight local time. */
 export function toDate(day: Day, today: Date): Date {
   return new Date(today.getFullYear(), today.getMonth(), today.getDate() + day);
+}
+
+/** Such as "2026-12-28", the format date inputs use. */
+export function toIsoDate(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+/** Whole days from an ISO date until today. NaN if the text isn't a date. */
+export function daysBetween(isoDate: string, today: Date): number {
+  const [year, month, date] = isoDate.split("-").map(Number);
+  // UTC days are always 24 hours, so clock changes can't skew the count.
+  const start = Date.UTC(year, month - 1, date);
+  const end = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((end - start) / 86_400_000);
+}
+
+/** Moves every date in a record, for when real days have passed since it was saved. */
+export function shiftDays(student: Student, by: number): Student {
+  const move = <T extends { day: Day }>(item: T): T => ({ ...item, day: item.day + by });
+  const record = <T>(items: Recorded<T>[]) =>
+    items.map((r) => ({ ...r, recordedDay: r.recordedDay + by }));
+  const { profile } = student;
+  return {
+    ...student,
+    intakeDay: student.intakeDay + by,
+    profile: {
+      ...profile,
+      gpa: record(profile.gpa),
+      graduation: record(profile.graduation),
+      mcatScores: record(profile.mcatScores),
+      mcatTestDay: profile.mcatTestDay === null ? null : profile.mcatTestDay + by,
+    },
+    tasks: student.tasks.map((t) => ({ ...t, dueDay: t.dueDay + by })),
+    deadlines: student.deadlines.map(move),
+    interviews: student.interviews.map(move),
+    sessions: student.sessions.map(move),
+    log: student.log.map(move),
+  };
 }
 
 /** Such as "Mon 28 Dec". */
