@@ -1,8 +1,8 @@
-import type { LogEntry, Recorded, Session, Student } from "@/data/types";
+import type { Deadline, Interview, LogEntry, Recorded, Session, Student, StudentDetails, Task } from "@/data/types";
 import type { IssueField } from "./dataChecks";
 
-// Each edit returns a changed copy of the student. Nothing here saves, so the
-// same functions work for buttons, forms and suggestions the counselor accepts.
+// Each edit returns a changed copy of the student. Nothing here saves: the
+// server applies these and stores the result.
 
 export function setTaskDone(student: Student, id: string, done: boolean): Student {
   return { ...student, tasks: student.tasks.map((t) => (t.id === id ? { ...t, done } : t)) };
@@ -21,6 +21,49 @@ export function bookSession(student: Student, session: Session): Student {
 
 export function addLogEntry(student: Student, entry: LogEntry): Student {
   return { ...student, log: [entry, ...student.log].sort((a, b) => b.day - a.day) };
+}
+
+export function addTask(student: Student, task: Task): Student {
+  return { ...student, tasks: [...student.tasks, task] };
+}
+
+export function addDeadline(student: Student, deadline: Deadline): Student {
+  return { ...student, deadlines: [...student.deadlines, deadline].sort((a, b) => a.day - b.day) };
+}
+
+export function addInterview(student: Student, interview: Interview): Student {
+  return { ...student, interviews: [...student.interviews, interview].sort((a, b) => a.day - b.day) };
+}
+
+export function getDetails({ name, pronouns, stage, goals, profile }: Student): StudentDetails {
+  const { degree, cycle, reapplicant } = goals;
+  const { status, school, homeState } = profile;
+  return { name, pronouns, stage, degree, cycle, reapplicant, status, school, major: profile.degree, homeState };
+}
+
+export function setDetails(student: Student, details: StudentDetails): Student {
+  const { name, pronouns, stage, degree, cycle, reapplicant, status, school, major, homeState } = details;
+  return {
+    ...student,
+    name,
+    pronouns,
+    stage,
+    goals: { ...student.goals, degree, cycle, reapplicant },
+    profile: { ...student.profile, status, school, degree: major, homeState },
+  };
+}
+
+/** A new record with only the basics. Whatever is missing gets flagged as usual. */
+export function newStudent(id: string, details: StudentDetails): Student {
+  const blank: Student = {
+    id, name: "", pronouns: "", stage: details.stage, intakeDay: 0,
+    profile: { homeState: null, status: "", school: "", degree: "", gpa: [], graduation: [], mcatScores: [], mcatTestDay: null },
+    experience: { clinical: null, research: null, volunteering: null, leadership: null, awards: null, employment: null },
+    goals: { degree: details.degree, reapplicant: false, cycle: details.cycle, specialties: [], targets: [] },
+    answers: { goal: null, values: null, helpWanted: null },
+    tasks: [], deadlines: [], interviews: [], sessions: [], log: [],
+  };
+  return setDetails(blank, details);
 }
 
 function confirmed<T>(value: T): Recorded<T>[] {

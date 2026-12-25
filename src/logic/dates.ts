@@ -11,6 +11,19 @@ export function toIsoDate(date: Date): string {
   return `${date.getFullYear()}-${month}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
+/** Reads "2026-12-28" as midnight local time. Null if it isn't a real date. */
+export function fromIsoDate(isoDate: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return null;
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  return toIsoDate(date) === isoDate ? date : null;
+}
+
+/** The Monday that starts this week, as an ISO date. */
+export function mondayOf(date: Date): string {
+  return toIsoDate(toDate(-((date.getDay() + 6) % 7), date));
+}
+
 /** Whole days from an ISO date until today. NaN if the text isn't a date. */
 export function daysBetween(isoDate: string, today: Date): number {
   const [year, month, date] = isoDate.split("-").map(Number);

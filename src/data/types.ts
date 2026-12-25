@@ -122,3 +122,28 @@ export interface Student {
   sessions: Session[];
   log: LogEntry[];
 }
+
+/** A student as the server returns it. The version goes up with every change. */
+export interface SavedStudent extends Student {
+  version: number;
+}
+
+/** The signed-in counselor. */
+export interface Account {
+  name: string;
+  email: string;
+}
+
+/** The basics a counselor fills in when adding a student, and can edit later. */
+export interface StudentDetails {
+  name: string;
+  pronouns: string;
+  stage: Stage;
+  degree: TargetDegree;
+  cycle: number;
+  reapplicant: boolean;
+  status: string;
+  school: string;
+  major: string;
+  homeState: string | null;
+}
