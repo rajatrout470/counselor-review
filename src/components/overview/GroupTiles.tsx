@@ -25,7 +25,7 @@ export function GroupTiles({ tiles, selected, onSelect }: Props) {
             type="button"
             aria-pressed={isSelected}
             onClick={() => onSelect(filter)}
-            className={`flex min-h-[132px] cursor-pointer flex-col items-start justify-between gap-2 rounded-[20px] px-4.5 py-4 text-left ${
+            className={`flex min-h-[132px] cursor-pointer flex-col items-start justify-between gap-2 rounded-[20px] px-4.5 py-4 text-left transition-colors ${
               isSelected ? "bg-forest text-white" : "bg-inset hover:bg-line"
             }`}
           >

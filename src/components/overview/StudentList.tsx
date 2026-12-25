@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Avatar } from "@/components/Avatar";
 import { GroupDot } from "@/components/GroupDot";
 import { STAGE_LABELS, type CaseloadEntry } from "@/logic/caseload";
 import { formatDay } from "@/logic/dates";
@@ -8,7 +9,7 @@ interface Props {
   entries: CaseloadEntry[];
   /** Show each student's record problem instead of their most urgent reason. */
   showIssues: boolean;
-  reviewed: Set<string>;
+  reviewed: ReadonlySet<string>;
   onToggleReviewed: (id: string) => void;
   today: Date;
 }
@@ -66,11 +67,13 @@ export function StudentList({ title, entries, showIssues, reviewed, onToggleRevi
         <span className="text-[15px] text-muted max-md:hidden">Most urgent first</span>
       </div>
 
-      <table className="w-full border-separate border-spacing-0 text-left max-md:hidden">
+      {rows.length === 0 && <p className="border-t border-line py-6 text-center text-muted">No students in this group.</p>}
+
+      <table className="w-full border-separate border-spacing-0 text-left max-md:hidden" hidden={rows.length === 0}>
         <thead className="text-sm text-muted">
           <tr>
             <th scope="col" className={`${HEADER_CELL} w-[10%] rounded-l-[14px]`}>Reviewed</th>
-            <th scope="col" className={`${HEADER_CELL} w-[20%]`}>Student</th>
+            <th scope="col" className={`${HEADER_CELL} w-[24%]`}>Student</th>
             <th scope="col" className={HEADER_CELL}>Why</th>
             <th scope="col" className={`${HEADER_CELL} w-[14%]`}>Stage</th>
             <th scope="col" className={`${HEADER_CELL} w-[15%] rounded-r-[14px] whitespace-nowrap`}>Next session</th>
@@ -83,7 +86,8 @@ export function StudentList({ title, entries, showIssues, reviewed, onToggleRevi
                 <label className="flex min-h-11 cursor-pointer items-center">{checkbox(row)}</label>
               </td>
               <th scope="row" className={`${CELL} font-medium`}>
-                <Link href={`/review/${row.id}`} className="flex min-h-11 items-center underline-offset-4 hover:underline">
+                <Link href={`/review/${row.id}`} className="flex min-h-11 items-center gap-3 underline-offset-4 hover:underline">
+                  <Avatar name={row.name} />
                   {row.name}
                 </Link>
               </th>

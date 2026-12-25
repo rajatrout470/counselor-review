@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { Suspense } from "react";
 import { AppHeader } from "@/components/AppHeader";
+import { Toaster } from "@/components/Toaster";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ export default function RootLayout({
           <AppHeader />
         </Suspense>
         {children}
+        <Toaster />
       </body>
     </html>
   );

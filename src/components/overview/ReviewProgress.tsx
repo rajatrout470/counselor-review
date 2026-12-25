@@ -20,7 +20,7 @@ export function ReviewProgress({ reviewed, total, next }: Props) {
       </div>
       <div>
         <div aria-hidden="true" className="stripes-empty h-[18px] overflow-hidden rounded-full">
-          <div className="h-full rounded-full bg-forest" style={{ width: `${(reviewed / total) * 100}%` }} />
+          <div className="h-full rounded-full bg-forest transition-[width]" style={{ width: `${total && (reviewed / total) * 100}%` }} />
         </div>
         <p className="mt-2.5 text-[15px] text-muted">
           {next ? `Next up: ${next.name}` : "You are done for this week."}

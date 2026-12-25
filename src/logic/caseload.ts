@@ -1,4 +1,4 @@
-import type { Day, Stage, Student } from "@/data/types";
+import type { Day, SavedStudent, Stage, Student } from "@/data/types";
 import { findDataIssues, type DataIssue } from "./dataChecks";
 import { formatTime } from "./dates";
 import { getPriority, type Group, type Priority } from "./priority";
@@ -17,9 +17,18 @@ export const STAGE_LABELS: Record<Stage, string> = {
   decision: "Decision",
 };
 
+/** Ignores case and accents, so "tomas" finds Tomás. */
+function simplify(text: string): string {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+export function matchesSearch(text: string, query: string): boolean {
+  return simplify(text).includes(simplify(query.trim()));
+}
+
 /** A student with everything worked out about them today. */
 export interface CaseloadEntry {
-  student: Student;
+  student: SavedStudent;
   priority: Priority;
   issues: DataIssue[];
 }
@@ -34,7 +43,7 @@ function nextFixedDay({ interviews, deadlines }: Student): Day {
 }
 
 /** Every student, most urgent first. */
-export function buildCaseload(students: Student[], today: Date): CaseloadEntry[] {
+export function buildCaseload(students: SavedStudent[], today: Date): CaseloadEntry[] {
   return students
     .map((student) => ({
       student,

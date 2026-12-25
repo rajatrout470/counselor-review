@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Review | Caseload" };
 
 export default function ReviewLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={<Loading layout="review" />}>
       <ReviewShell>{children}</ReviewShell>
     </Suspense>
   );

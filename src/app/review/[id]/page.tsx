@@ -1,13 +1,10 @@
-import { notFound } from "next/navigation";
 import { StudentDetail } from "@/components/review/StudentDetail";
-import { students } from "@/data/students";
 
-export function generateStaticParams() {
-  return students.map(({ id }) => ({ id }));
-}
+// ReviewShell shows a loading state until the browser has the data, so there is
+// nothing here for Next.js to check at build time.
+export const instant = false;
 
-export default async function StudentPage({ params }: PageProps<"/review/[id]">) {
-  const { id } = await params;
-  if (!students.some((s) => s.id === id)) notFound();
+/** ReviewShell reads the ID from the address and handles unknown students. */
+export default function StudentPage() {
   return <StudentDetail />;
 }

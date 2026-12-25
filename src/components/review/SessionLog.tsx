@@ -9,7 +9,6 @@ interface Props {
   onOpenForm: (form: OpenForm) => void;
 }
 
-
 export function SessionLog({ student, now, onOpenForm }: Props) {
   const upcoming = student.sessions.filter((s) => s.day >= 0);
 
@@ -22,6 +21,7 @@ export function SessionLog({ student, now, onOpenForm }: Props) {
           <button type="button" className={buttonStyles.quiet} onClick={() => onOpenForm({ type: "note" })}>Add note</button>
         </span>
       </div>
+      {upcoming.length + student.log.length === 0 && <p className="border-t border-line py-3 text-muted">Nothing here yet.</p>}
       <ul>
         {upcoming.map((session) => (
           <li key={`${session.day}-${session.time}-${session.topic}`} className="border-t border-line py-3">
@@ -34,7 +34,7 @@ export function SessionLog({ student, now, onOpenForm }: Props) {
             <p className="font-medium">
               {entry.day === 0 ? "Today" : formatDay(entry.day, now)}, {entry.kind}
             </p>
-            <p className="text-soft">{entry.text}</p>
+            <p className="whitespace-pre-line text-soft">{entry.text}</p>
           </li>
         ))}
       </ul>

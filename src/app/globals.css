@@ -37,3 +37,17 @@ body {
 @utility stripes-empty {
   background: repeating-linear-gradient(135deg, #dfe3e0 0 3px, #f0f2f1 3px 7px);
 }
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@utility toast-in {
+  animation: toast-in 180ms ease-out;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

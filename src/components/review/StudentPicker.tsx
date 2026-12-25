@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { buttonStyles } from "@/components/buttonStyles";
+import { Avatar } from "@/components/Avatar";
+import { buttonStyles, fieldStyle } from "@/components/buttonStyles";
 import { GroupDot } from "@/components/GroupDot";
 import type { Stage } from "@/data/types";
 import { GROUP_LABELS, STAGE_LABELS } from "@/logic/caseload";
 import type { Group } from "@/logic/priority";
+import { setReviewed } from "@/store/caseloadStore";
 import { useReview } from "./ReviewContext";
 
 interface Props {
@@ -14,10 +16,8 @@ interface Props {
   total: number;
 }
 
-const FIELD = "min-h-11 w-full min-w-0 rounded-[14px] border border-[#858c88] bg-white px-3.5";
-
 export function StudentPicker({ query, onQueryChange, stage, onStageChange, total }: Props) {
-  const { current, visible, reviewed, setReviewed } = useReview();
+  const { current, visible, reviewed } = useReview();
 
   return (
     <section aria-label="Students" className="flex flex-col overflow-hidden rounded-panel bg-white lg:h-full">
@@ -35,13 +35,13 @@ export function StudentPicker({ query, onQueryChange, stage, onStageChange, tota
             placeholder="Find a student"
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
-            className={`${FIELD} placeholder:text-muted`}
+            className={fieldStyle}
           />
           <select
             aria-label="Stage"
             value={stage}
             onChange={(event) => onStageChange(event.target.value as Stage | "all")}
-            className={FIELD}
+            className={fieldStyle}
           >
             <option value="all">All stages</option>
             {Object.entries(STAGE_LABELS).map(([value, label]) => (
@@ -84,17 +84,19 @@ export function StudentPicker({ query, onQueryChange, stage, onStageChange, tota
               </div>
               <ul>
                 {entries.map(({ student, priority }) => {
-                  const isCurrent = student.id === current.student.id;
+                  const isCurrent = student.id === current?.student.id;
                   const isReviewed = reviewed.has(student.id);
                   return (
                     <li key={student.id}>
                       <Link
                         href={`/review/${student.id}`}
                         aria-current={isCurrent ? "true" : undefined}
-                        className={`block rounded-2xl px-3 py-2.5 -outline-offset-2 ${
+                        className={`flex gap-3 rounded-2xl px-3 py-2.5 -outline-offset-2 transition-colors ${
                           isCurrent ? "lg:bg-[#e9f7cf]" : "hover:bg-inset"
                         }`}
                       >
+                        <Avatar name={student.name} />
+                        <span className="min-w-0 flex-1 self-center">
                         <span className="flex justify-between gap-3">
                           <span className={`font-medium ${isReviewed ? "text-muted" : ""}`}>{student.name}</span>
                           <span className="text-sm text-muted">
@@ -107,6 +109,7 @@ export function StudentPicker({ query, onQueryChange, stage, onStageChange, tota
                             {priority.reasons[0].text}
                           </span>
                         )}
+                        </span>
                       </Link>
                     </li>
                   );
