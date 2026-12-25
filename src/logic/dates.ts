@@ -52,6 +52,12 @@ export function formatDay(day: Day, today: Date): string {
   return `${weekday} ${date.getDate()} ${month}`;
 }
 
+/** Turns "2027-05" into "May 2027". */
+export function formatMonth(yearAndMonth: string): string {
+  const [year, month] = yearAndMonth.split("-").map(Number);
+  return new Date(year, month - 1).toLocaleDateString("en-US", { month: "short", year: "numeric" });
+}
+
 /** Turns "16:00" into "4 pm" and "09:30" into "9:30 am". */
 export function formatTime(time: string): string {
   const [hour, minute] = time.split(":").map(Number);
@@ -65,7 +71,7 @@ function isWeekend(day: Day, today: Date): boolean {
 }
 
 /** Steps away from today until the day is a weekday. */
-function toWeekday(day: Day, today: Date): Day {
+export function toWeekday(day: Day, today: Date): Day {
   const step = day < 0 ? -1 : 1;
   let result = day;
   while (isWeekend(result, today)) result += step;

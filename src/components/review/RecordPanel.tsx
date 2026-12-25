@@ -1,0 +1,84 @@
+import type { Activity, Student } from "@/data/types";
+import type { DataIssue, IssueField } from "@/logic/dataChecks";
+import { formatDay, formatMonth } from "@/logic/dates";
+
+interface Props {
+  student: Student;
+  issues: DataIssue[];
+  now: Date;
+}
+
+function describe(activity: Activity | null): string | null {
+  if (!activity) return null;
+  const isNumber = /^\d+$/.test(activity.hours);
+  const hours = isNumber ? `${Number(activity.hours).toLocaleString("en-US")} hours` : `"${activity.hours}"`;
+  return `${hours}, ${activity.detail.charAt(0).toLowerCase()}${activity.detail.slice(1)}`;
+}
+
+function join(values: (string | number)[]): string | null {
+  return values.join(" or ") || null;
+}
+
+/** Everything on file about the student. Fields with a problem are marked. */
+export function RecordPanel({ student, issues, now }: Props) {
+  const { profile, experience, goals, answers } = student;
+  const problems = new Set(issues.map((i) => i.field));
+
+  let mcat = join(profile.mcatScores.map((s) => s.value));
+  if (!mcat && !problems.has("mcat")) {
+    mcat = profile.mcatTestDay === null ? "No test date yet" : `Test on ${formatDay(profile.mcatTestDay, now)}`;
+  }
+
+  const fields: [label: string, value: string | null, field?: IssueField][] = [
+    ["Status", profile.status, "status"],
+    ["School", profile.school],
+    ["Degree", profile.degree],
+    ["Graduation", join(profile.graduation.map((g) => formatMonth(g.value))), "graduation"],
+    ["Home", profile.homeState],
+    ["GPA", join(profile.gpa.map((g) => g.value.toFixed(2))), "gpa"],
+    ["MCAT", mcat, "mcat"],
+    ["Clinical", describe(experience.clinical), "clinical"],
+    ["Research", describe(experience.research), "research"],
+    ["Volunteering", describe(experience.volunteering), "volunteering"],
+    ["Leadership", experience.leadership],
+    ["Awards", experience.awards],
+    ["Work", experience.employment],
+    ["Interests", goals.specialties.join(", ") || null],
+    ["Targets", goals.targets.join(", ") || null],
+  ];
+
+  const quotes = [
+    ["Wants help with", answers.helpWanted],
+    ["Goal", answers.goal],
+    ["Values", answers.values],
+  ];
+
+  return (
+    <aside className="flex flex-col gap-8">
+      <section>
+        <h3 className="mb-2 text-lg font-medium">In {student.name.split(" ")[0]}&apos;s words</h3>
+        <dl className="flex flex-col gap-3">
+          {quotes.map(([label, text]) => text && (
+            <div key={label}>
+              <dt className="text-[15px] text-muted">{label}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section>
+        <h3 className="mb-2 text-lg font-medium">Record</h3>
+        <dl>
+          {fields.map(([label, value, field]) => (
+            <div key={label} className="grid grid-cols-[104px_minmax(0,1fr)] gap-3 py-1.5">
+              <dt className="text-muted">{label}</dt>
+              <dd className={field && problems.has(field) ? "font-medium text-[#b3300a]" : value ? "" : "text-muted"}>
+                {value ?? "Not recorded"}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </aside>
+  );
+}
