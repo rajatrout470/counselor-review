@@ -4,64 +4,87 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { buttonStyles } from "@/components/buttonStyles";
-import type { Student } from "@/data/types";
+import { DialogForm } from "@/components/DialogForm";
+import { StudentForm } from "@/components/StudentForm";
+import type { SavedStudent } from "@/data/types";
 import { GROUP_LABELS, STAGE_LABELS, type CaseloadEntry } from "@/logic/caseload";
+import { getDetails } from "@/logic/edits";
 import { getPriority } from "@/logic/priority";
+import { changes, errorMessage, type Change } from "@/store/api";
+import { changeStudent, removeStudent, setReviewed, undoChange } from "@/store/caseloadStore";
+import { showToast } from "@/store/toast";
 import { ActionList } from "./ActionList";
+import { DateList } from "./DateList";
 import { EditForm, type OpenForm } from "./EditForm";
 import { RecordPanel } from "./RecordPanel";
 import { useReview } from "./ReviewContext";
 import { SessionLog } from "./SessionLog";
 import { TaskList } from "./TaskList";
 
-/** A finished change, kept so the counselor can undo it. */
-interface LastChange {
-  message: string;
-  previous: Student;
-}
-
 /** The most urgent student in the list who hasn't been reviewed yet. */
-function findNext(visible: CaseloadEntry[], currentId: string, reviewed: Set<string>) {
+function findNext(visible: CaseloadEntry[], currentId: string, reviewed: ReadonlySet<string>) {
   return visible.find(({ student }) => student.id !== currentId && !reviewed.has(student.id));
 }
 
 export function StudentDetail() {
   const { current } = useReview();
-  // The key starts each student fresh: no open form, no undo, scrolled to the top.
+  if (!current) return null; // ReviewShell explains why.
+  // The key starts each student fresh: no open form, scrolled to the top.
   return <Detail key={current.student.id} entry={current} />;
 }
 
 function Detail({ entry }: { entry: CaseloadEntry }) {
-  const { now, visible, reviewed, setReviewed, saveStudent } = useReview();
+  const { now, visible, reviewed } = useReview();
   const { student, priority } = entry;
   const router = useRouter();
-  const [form, setForm] = useState<OpenForm | null>(null);
-  const [lastChange, setLastChange] = useState<LastChange | null>(null);
+  const [form, setForm] = useState<OpenForm | "details" | "delete" | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const actionHeading = useRef<HTMLHeadingElement>(null);
 
   const isReviewed = reviewed.has(student.id);
   const next = findNext(visible, student.id, reviewed);
   const { degree, reapplicant, cycle } = student.goals;
+  const firstName = student.name.split(" ")[0];
 
-  function change(message: string, changed: Student) {
-    const group = getPriority(changed, now).group;
-    const moved = group === priority.group ? "" : ` ${student.name.split(" ")[0]} moves to "${GROUP_LABELS[group]}".`;
-    saveStudent(changed);
-    setLastChange({ message: message + moved, previous: student });
-    setForm(null);
-    // The button just used may be gone, so give keyboard focus somewhere to land.
-    actionHeading.current?.focus();
+  async function undo(changed: SavedStudent) {
+    try {
+      await undoChange(changed);
+      showToast({ message: "Change undone." });
+    } catch (error) {
+      showToast({ message: errorMessage(error), isError: true });
+    }
   }
 
-  function undo() {
-    if (!lastChange) return;
-    saveStudent(lastChange.previous);
-    setLastChange(null);
-    actionHeading.current?.focus();
+  /** Saves a change and offers to undo it. Throws if it can't be saved. */
+  async function save(message: string, change: Change) {
+    const changed = await changeStudent(student.id, change);
+    const group = getPriority(changed, now).group;
+    const moved = group === priority.group ? "" : ` ${firstName} moves to "${GROUP_LABELS[group]}".`;
+    showToast({ message: message + moved, undo: () => void undo(changed) });
+  }
+
+  /** For buttons and checkboxes, which have no form to show an error in. */
+  async function saveNow(message: string, change: Change) {
+    const button = document.activeElement;
+    setIsSaving(true);
+    try {
+      await save(message, change);
+    } catch (error) {
+      showToast({ message: `Not saved. ${errorMessage(error)}`, isError: true });
+    }
+    setIsSaving(false);
+    // The button may be gone now, so give keyboard focus somewhere to land.
+    requestAnimationFrame(() => {
+      if (button instanceof HTMLElement && button.isConnected) button.focus();
+      else actionHeading.current?.focus();
+    });
   }
 
   function finishReview() {
-    setReviewed([student.id], true);
+    if (!isReviewed) {
+      setReviewed([student.id], true);
+      showToast({ message: `${student.name} reviewed.`, undo: () => setReviewed([student.id], false) });
+    }
     if (next) router.push(`/review/${next.student.id}`);
   }
 
@@ -70,61 +93,83 @@ function Detail({ entry }: { entry: CaseloadEntry }) {
       {!next ? "Mark reviewed" : isReviewed ? "Next student" : "Reviewed, next student"}
     </button>
   ) : (
-    <p className="py-2.5 text-muted">Everyone in this list is reviewed.</p>
+    <p className="text-muted">Everyone in this list is reviewed.</p>
   );
 
   return (
-    <main className="flex flex-col rounded-panel bg-white lg:h-full lg:overflow-hidden">
-      <div className="min-h-0 flex-1 px-4 pt-3 pb-7 md:px-9 lg:overflow-y-auto lg:pt-8 lg:pb-10">
-        <div className="flex max-w-[920px] flex-col gap-8">
-          <header className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <Link href="/review" className={`${buttonStyles.quiet} lg:hidden`}>Back to list</Link>
-              <h2 className="text-4xl leading-[1.1] font-medium tracking-[-0.03em] max-md:text-[32px]">{student.name}</h2>
-              <p className="mt-1.5 text-muted">
-                {STAGE_LABELS[student.stage]}, {degree} {reapplicant ? "re-applicant" : "first-time applicant"} for {cycle} ({student.pronouns})
-              </p>
-            </div>
-            <div className="max-lg:hidden">{reviewButton}</div>
-          </header>
+    <main className="flex flex-col rounded-card bg-card lg:h-full lg:overflow-hidden">
+      {/* Stays put on wide screens, so finishing a review never needs scrolling back. */}
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 pt-3 pb-4 md:px-8 lg:h-23 lg:flex-none lg:flex-nowrap lg:border-b lg:border-line lg:py-0">
+        <Link href="/review" className={`${buttonStyles.quiet} w-full justify-start lg:hidden`}>Back to list</Link>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-title font-medium">{student.name}</h2>
+          <p className="text-muted lg:truncate">
+            {STAGE_LABELS[student.stage]}, {degree} {reapplicant ? "re-applicant" : "first-time applicant"} for {cycle}{student.pronouns && ` (${student.pronouns})`}
+          </p>
+        </div>
+        <div className="max-lg:hidden">{reviewButton}</div>
+      </header>
 
-          <section className="rounded-[22px] bg-inset p-5 max-md:p-4">
+      <div className="min-h-0 flex-1 px-5 pb-10 md:px-8 lg:overflow-y-auto lg:pt-6">
+        <div className="@container flex max-w-[960px] flex-col gap-10">
+          <section>
             <ActionList
               entry={entry}
               headingRef={actionHeading}
-              onChange={change}
+              isSaving={isSaving}
+              onChange={saveNow}
               onOpenForm={setForm}
             />
-            <div aria-live="polite">
-              {lastChange && (
-                <div className="flex flex-wrap items-center gap-x-4 border-t border-[#dde1de] pt-1">
-                  <span>{lastChange.message}</span>
-                  <button type="button" className={buttonStyles.quiet} onClick={undo}>Undo</button>
-                </div>
-              )}
-            </div>
-            {form && (
-              <EditForm
-                key={JSON.stringify(form)}
-                form={form}
-                student={student}
-                now={now}
-                onSave={change}
-                onCancel={() => setForm(null)}
-              />
-            )}
           </section>
 
-          <div className="grid items-start gap-x-12 gap-y-8 xl:grid-cols-[3fr_2fr]">
-            <div className="flex flex-col gap-8">
-              <TaskList student={student} now={now} onChange={change} />
+          <div className="grid items-start gap-x-14 gap-y-10 @2xl:grid-cols-[3fr_2fr]">
+            <div className="flex flex-col gap-10">
+              <TaskList student={student} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
+              <DateList student={student} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
               <SessionLog student={student} now={now} onOpenForm={setForm} />
             </div>
-            <RecordPanel student={student} issues={entry.issues} now={now} />
+            <div>
+              <RecordPanel
+                student={student}
+                issues={entry.issues}
+                now={now}
+                onEditDetails={() => setForm("details")}
+                onEditField={(field) => setForm({ type: "value", field })}
+              />
+              <button type="button" className={`${buttonStyles.quietDanger} mt-4`} onClick={() => setForm("delete")}>
+                Delete student
+              </button>
+            </div>
           </div>
         </div>
       </div>
-      <div className="sticky bottom-0 rounded-b-panel border-t border-line bg-white px-4 py-3 lg:hidden">{reviewButton}</div>
+      <div className="sticky bottom-0 rounded-b-card border-t border-line bg-card px-5 py-3 lg:hidden">{reviewButton}</div>
+
+      {form === "details" && (
+        <StudentForm
+          details={getDetails(student)}
+          onSave={(details) => save("Details saved.", changes.details(details))}
+          onClose={() => setForm(null)}
+        />
+      )}
+      {form === "delete" && (
+        <DialogForm
+          title={`Delete ${student.name}?`}
+          submitLabel="Delete student"
+          isDanger
+          onSubmit={async () => {
+            await removeStudent(student.id);
+            showToast({ message: `${student.name} deleted.` });
+            router.replace("/review");
+          }}
+          onClose={() => setForm(null)}
+        >
+          <p>This removes their record, tasks, sessions and notes. It can&apos;t be undone.</p>
+        </DialogForm>
+      )}
+      {form && typeof form === "object" && (
+        <EditForm form={form} student={student} now={now} onSave={save} onClose={() => setForm(null)} />
+      )}
     </main>
   );
 }

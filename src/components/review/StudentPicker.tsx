@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { buttonStyles } from "@/components/buttonStyles";
+import { buttonStyles, fieldStyle, selectStyle } from "@/components/buttonStyles";
 import { GroupDot } from "@/components/GroupDot";
+import { Icon } from "@/components/Icon";
 import type { Stage } from "@/data/types";
 import { GROUP_LABELS, STAGE_LABELS } from "@/logic/caseload";
 import type { Group } from "@/logic/priority";
+import { setReviewed } from "@/store/caseloadStore";
 import { useReview } from "./ReviewContext";
 
 interface Props {
@@ -14,34 +16,22 @@ interface Props {
   total: number;
 }
 
-const FIELD = "min-h-11 w-full min-w-0 rounded-[14px] border border-[#858c88] bg-white px-3.5";
-
 export function StudentPicker({ query, onQueryChange, stage, onStageChange, total }: Props) {
-  const { current, visible, reviewed, setReviewed } = useReview();
+  const { current, visible, reviewed } = useReview();
 
   return (
-    <section aria-label="Students" className="flex flex-col overflow-hidden rounded-panel bg-white lg:h-full">
-      <div className="flex flex-col gap-3.5 px-5.5 pt-5.5 pb-3.5">
-        <div className="flex items-baseline justify-between gap-3">
-          <h1 className="text-[22px] font-medium tracking-[-0.02em]">Weekly review</h1>
-          <span aria-live="polite" className="text-[15px] text-muted">
-            {reviewed.size} of {total} reviewed
-          </span>
-        </div>
-        <div className="flex gap-2">
-          <input
-            type="search"
-            aria-label="Find a student"
-            placeholder="Find a student"
-            value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
-            className={`${FIELD} placeholder:text-muted`}
-          />
+    <section aria-label="Students" className="flex flex-col overflow-hidden rounded-card bg-card lg:h-full">
+      <div className="border-b border-line px-5 pt-5 pb-4 lg:flex lg:h-23 lg:items-center lg:py-0">
+        <div className="flex flex-1 items-center justify-between gap-3">
+          <div>
+            <h1 className="text-heading font-medium">Weekly review</h1>
+            <p aria-live="polite" className="text-muted">{reviewed.size} of {total} reviewed</p>
+          </div>
           <select
             aria-label="Stage"
             value={stage}
             onChange={(event) => onStageChange(event.target.value as Stage | "all")}
-            className={FIELD}
+            className={`${selectStyle} max-w-34`}
           >
             <option value="all">All stages</option>
             {Object.entries(STAGE_LABELS).map(([value, label]) => (
@@ -49,11 +39,20 @@ export function StudentPicker({ query, onQueryChange, stage, onStageChange, tota
             ))}
           </select>
         </div>
+        {/* The sidebar has a search on wide screens. */}
+        <input
+          type="search"
+          aria-label="Filter by name"
+          placeholder="Find a student"
+          value={query}
+          onChange={(event) => onQueryChange(event.target.value)}
+          className={`${fieldStyle} mt-3 lg:hidden`}
+        />
       </div>
 
       <div className="min-h-0 flex-1 px-2.5 pb-5 lg:overflow-y-auto">
         {visible.length === 0 && (
-          <div className="px-3 py-2">
+          <div className="p-2.5">
             <p>No students match.</p>
             <button
               type="button"
@@ -73,9 +72,9 @@ export function StudentPicker({ query, onQueryChange, stage, onStageChange, tota
           if (entries.length === 0) return null;
           const toReview = entries.map((e) => e.student.id).filter((id) => !reviewed.has(id));
           return (
-            <section key={group} className="pb-3.5">
-              <div className="flex min-h-11 items-center justify-between px-3 text-[15px]">
-                <h2 className="font-medium text-muted">{GROUP_LABELS[group]}, {entries.length}</h2>
+            <section key={group} className="pt-3">
+              <div className="flex min-h-9 items-center justify-between px-2.5 text-meta">
+                <h2 className="flex items-baseline gap-2 text-muted"><GroupDot group={group} />{GROUP_LABELS[group]}, {entries.length}</h2>
                 {group === "track" && toReview.length > 0 && (
                   <button type="button" className={buttonStyles.quiet} onClick={() => setReviewed(toReview, true)}>
                     Mark all reviewed
@@ -84,27 +83,22 @@ export function StudentPicker({ query, onQueryChange, stage, onStageChange, tota
               </div>
               <ul>
                 {entries.map(({ student, priority }) => {
-                  const isCurrent = student.id === current.student.id;
+                  const isCurrent = student.id === current?.student.id;
                   const isReviewed = reviewed.has(student.id);
                   return (
                     <li key={student.id}>
                       <Link
                         href={`/review/${student.id}`}
                         aria-current={isCurrent ? "true" : undefined}
-                        className={`block rounded-2xl px-3 py-2.5 -outline-offset-2 ${
-                          isCurrent ? "lg:bg-[#e9f7cf]" : "hover:bg-inset"
-                        }`}
+                        className={`flex flex-col justify-center rounded-row px-2.5 py-2 -outline-offset-2 pointer-coarse:min-h-11 ${isCurrent ? "max-lg:hover:bg-hover lg:bg-selected" : "hover:bg-hover"}`}
                       >
-                        <span className="flex justify-between gap-3">
-                          <span className={`font-medium ${isReviewed ? "text-muted" : ""}`}>{student.name}</span>
-                          <span className="text-sm text-muted">
-                            {isReviewed ? "Reviewed" : STAGE_LABELS[student.stage]}
-                          </span>
+                        <span className="flex items-center justify-between gap-3">
+                          <span className={isReviewed ? "text-muted" : "font-medium"}>{student.name}</span>
+                          {isReviewed && <span className="flex items-center gap-1 text-meta text-muted"><Icon name="check" className="size-3.5" />Reviewed</span>}
                         </span>
-                        {group !== "track" && !isReviewed && (
-                          <span className="flex items-baseline gap-2 text-[15px] text-soft">
-                            <GroupDot group={group} />
-                            {priority.reasons[0].text}
+                        {!isReviewed && (
+                          <span className="block text-meta text-muted">
+                            {group === "track" ? STAGE_LABELS[student.stage] : priority.reasons[0].text}
                           </span>
                         )}
                       </Link>

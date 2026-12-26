@@ -1,20 +1,19 @@
 import Link from "next/link";
-import { GroupDot } from "@/components/GroupDot";
+import { checkboxStyle } from "@/components/buttonStyles";
+import { cellStyle, headerCellStyle, rowLinkStyle, rowStyle, tableStyle } from "@/components/tableStyles";
 import { STAGE_LABELS, type CaseloadEntry } from "@/logic/caseload";
 import { formatDay } from "@/logic/dates";
 
 interface Props {
+  /** Names the table for screen readers. */
   title: string;
   entries: CaseloadEntry[];
   /** Show each student's record problem instead of their most urgent reason. */
   showIssues: boolean;
-  reviewed: Set<string>;
+  reviewed: ReadonlySet<string>;
   onToggleReviewed: (id: string) => void;
   today: Date;
 }
-
-const HEADER_CELL = "bg-inset px-3 py-2.5 font-normal";
-const CELL = "border-t border-line px-3 py-2";
 
 /** Joins extra reasons into one line: "No contact in 30 days, no session booked". */
 function joinReasons(reasons: string[]): string {
@@ -23,94 +22,61 @@ function joinReasons(reasons: string[]): string {
     .join(", ");
 }
 
+/** Most urgent first. */
 export function StudentList({ title, entries, showIssues, reviewed, onToggleReviewed, today }: Props) {
-  const rows = entries.map(({ student, priority, issues }) => {
-    const reasons = showIssues ? issues.map((i) => i.title) : priority.reasons.map((r) => r.text);
-    const nextSession = student.sessions.find((s) => s.day >= 0);
-    return {
-      id: student.id,
-      name: student.name,
-      stage: STAGE_LABELS[student.stage],
-      group: priority.group,
-      why: reasons[0] ?? "Nothing needs action",
-      also: joinReasons(reasons.slice(1)),
-      nextSession: nextSession ? formatDay(nextSession.day, today) : "None",
-      isReviewed: reviewed.has(student.id),
-    };
-  });
-
-  const checkbox = (row: (typeof rows)[number]) => (
-    <input
-      type="checkbox"
-      aria-label={`${row.name} reviewed`}
-      checked={row.isReviewed}
-      onChange={() => onToggleReviewed(row.id)}
-      className="size-[22px] cursor-pointer accent-ink"
-    />
-  );
-
-  const why = (row: (typeof rows)[number]) => (
-    <span className="flex items-baseline gap-2.5">
-      <GroupDot group={row.group} />
-      <span>
-        {row.why}
-        {row.also && <span className="block text-[15px] text-muted">{row.also}</span>}
-      </span>
-    </span>
-  );
+  if (entries.length === 0) return <p className="px-1 py-8 text-muted">No students in this group.</p>;
 
   return (
-    <section className="rounded-panel bg-white p-6 max-md:px-4">
-      <div className="mb-3.5 flex items-baseline justify-between gap-3">
-        <h2 className="text-[22px] font-medium tracking-[-0.02em]">{title}</h2>
-        <span className="text-[15px] text-muted max-md:hidden">Most urgent first</span>
-      </div>
-
-      <table className="w-full border-separate border-spacing-0 text-left max-md:hidden">
-        <thead className="text-sm text-muted">
-          <tr>
-            <th scope="col" className={`${HEADER_CELL} w-[10%] rounded-l-[14px]`}>Reviewed</th>
-            <th scope="col" className={`${HEADER_CELL} w-[20%]`}>Student</th>
-            <th scope="col" className={HEADER_CELL}>Why</th>
-            <th scope="col" className={`${HEADER_CELL} w-[14%]`}>Stage</th>
-            <th scope="col" className={`${HEADER_CELL} w-[15%] rounded-r-[14px] whitespace-nowrap`}>Next session</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.id} className="hover:bg-inset">
-              <td className={CELL}>
-                <label className="flex min-h-11 cursor-pointer items-center">{checkbox(row)}</label>
+    <table className={`${tableStyle} mt-2`}>
+      <caption className="sr-only">{title}, most urgent first</caption>
+      <thead className="max-md:sr-only">
+        <tr>
+          <th scope="col" className={`${headerCellStyle} w-px`}>Reviewed</th>
+          <th scope="col" className={`${headerCellStyle} md:w-[24%]`}>Student</th>
+          <th scope="col" className={headerCellStyle}>{showIssues ? "Problem" : "Why"}</th>
+          <th scope="col" className={`${headerCellStyle} w-px`}>Stage</th>
+          <th scope="col" className={`${headerCellStyle} w-px`}>Next session</th>
+        </tr>
+      </thead>
+      <tbody>
+        {entries.map(({ student, priority, issues }) => {
+          const reasons = showIssues ? issues.map((i) => i.title) : priority.reasons.map((r) => r.text);
+          const nextSession = student.sessions.find((s) => s.day >= 0);
+          const isReviewed = reviewed.has(student.id);
+          const why = (
+            <>
+              {reasons[0] ?? "Nothing needs action"}
+              {reasons.length > 1 && <span className="block text-meta text-muted">{joinReasons(reasons.slice(1))}</span>}
+            </>
+          );
+          return (
+            <tr key={student.id} className={rowStyle}>
+              <td className={`${cellStyle} w-px pr-0!`}>
+                {/* Sits above the link that covers the row, with room to hit it. */}
+                <label className="relative z-1 -my-3 flex cursor-pointer py-3.5 pr-4">
+                  <input
+                    type="checkbox"
+                    aria-label={`${student.name} reviewed`}
+                    checked={isReviewed}
+                    onChange={() => onToggleReviewed(student.id)}
+                    className={checkboxStyle}
+                  />
+                </label>
               </td>
-              <th scope="row" className={`${CELL} font-medium`}>
-                <Link href={`/review/${row.id}`} className="flex min-h-11 items-center underline-offset-4 hover:underline">
-                  {row.name}
-                </Link>
-              </th>
-              <td className={CELL}>{why(row)}</td>
-              <td className={`${CELL} text-soft`}>{row.stage}</td>
-              <td className={`${CELL} whitespace-nowrap text-soft`}>{row.nextSession}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <ul className="md:hidden">
-        {rows.map((row) => (
-          <li key={row.id} className="border-t border-line">
-            <div className="flex">
-              <label className="flex-none cursor-pointer py-3.5 pr-3.5">{checkbox(row)}</label>
-              <Link href={`/review/${row.id}`} className="min-w-0 flex-1 py-3">
+              <th scope="row" className={`${cellStyle} font-normal max-md:w-full max-md:pr-0`}>
                 <span className="flex justify-between gap-3">
-                  <span className="font-medium">{row.name}</span>
-                  <span className="text-sm text-muted">{row.stage}</span>
+                  <Link href={`/review/${student.id}`} className={`${rowLinkStyle} ${isReviewed ? "text-muted" : ""}`}>{student.name}</Link>
+                  <span className="text-meta text-muted md:hidden">{STAGE_LABELS[student.stage]}</span>
                 </span>
-                {why(row)}
-              </Link>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
+                <span className="block text-soft md:hidden">{why}</span>
+              </th>
+              <td className={`${cellStyle} max-md:hidden`}>{why}</td>
+              <td className={`${cellStyle} whitespace-nowrap text-soft max-md:hidden`}>{STAGE_LABELS[student.stage]}</td>
+              <td className={`${cellStyle} whitespace-nowrap text-soft max-md:hidden`}>{nextSession ? formatDay(nextSession.day, today) : "None"}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }

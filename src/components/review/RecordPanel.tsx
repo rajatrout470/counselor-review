@@ -1,3 +1,4 @@
+import { buttonStyles } from "@/components/buttonStyles";
 import type { Activity, Student } from "@/data/types";
 import type { DataIssue, IssueField } from "@/logic/dataChecks";
 import { formatDay, formatMonth } from "@/logic/dates";
@@ -6,7 +7,12 @@ interface Props {
   student: Student;
   issues: DataIssue[];
   now: Date;
+  onEditDetails: () => void;
+  onEditField: (field: IssueField) => void;
 }
+
+/** Changed one at a time, so a corrected value can replace every one on file. */
+const EDITABLE: IssueField[] = ["graduation", "gpa", "mcat"];
 
 function describe(activity: Activity | null): string | null {
   if (!activity) return null;
@@ -20,7 +26,7 @@ function join(values: (string | number)[]): string | null {
 }
 
 /** Everything on file about the student. Fields with a problem are marked. */
-export function RecordPanel({ student, issues, now }: Props) {
+export function RecordPanel({ student, issues, now, onEditDetails, onEditField }: Props) {
   const { profile, experience, goals, answers } = student;
   const problems = new Set(issues.map((i) => i.field));
 
@@ -54,27 +60,42 @@ export function RecordPanel({ student, issues, now }: Props) {
   ];
 
   return (
-    <aside className="flex flex-col gap-8">
-      <section>
-        <h3 className="mb-2 text-lg font-medium">In {student.name.split(" ")[0]}&apos;s words</h3>
-        <dl className="flex flex-col gap-3">
+    <aside className="flex flex-col gap-10">
+      {quotes.some(([, text]) => text) && <section>
+        <h3 className="mb-1 flex min-h-9 items-center text-heading font-medium pointer-coarse:min-h-11">In {student.name.split(" ")[0]}&apos;s words</h3>
+        <dl className="flex flex-col gap-3 border-t border-line pt-3">
           {quotes.map(([label, text]) => text && (
             <div key={label}>
-              <dt className="text-[15px] text-muted">{label}</dt>
+              <dt className="text-meta text-muted">{label}</dt>
               <dd>{text}</dd>
             </div>
           ))}
         </dl>
-      </section>
+      </section>}
       <section>
-        <h3 className="mb-2 text-lg font-medium">Record</h3>
-        <dl>
+        <div className="mb-1 flex items-center justify-between gap-4">
+          <h3 className="text-heading font-medium">Record</h3>
+          <button type="button" className={buttonStyles.quiet} onClick={onEditDetails}>Edit details</button>
+        </div>
+        <dl className="border-t border-line pt-1.5">
           {fields.map(([label, value, field]) => (
-            <div key={label} className="grid grid-cols-[104px_minmax(0,1fr)] gap-3 py-1.5">
+            <div key={label} className="grid grid-cols-[92px_minmax(0,1fr)_auto] gap-x-3 py-1.5">
               <dt className="text-muted">{label}</dt>
-              <dd className={field && problems.has(field) ? "font-medium text-[#b3300a]" : value ? "" : "text-muted"}>
-                {value ?? "Not recorded"}
+              <dd className={field && problems.has(field) ? "font-medium text-danger" : value ? "" : "text-muted"}>
+                {value || "Not recorded"}
               </dd>
+              {field && EDITABLE.includes(field) && (
+                <dd>
+                  <button
+                    type="button"
+                    aria-label={`Edit ${label}`}
+                    className="-my-2 min-h-9 cursor-pointer px-1 pointer-coarse:min-h-11 text-link underline-offset-4 hover:underline"
+                    onClick={() => onEditField(field)}
+                  >
+                    Edit
+                  </button>
+                </dd>
+              )}
             </div>
           ))}
         </dl>

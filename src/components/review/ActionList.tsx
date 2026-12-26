@@ -1,19 +1,19 @@
 import type { Ref } from "react";
 import { buttonStyles } from "@/components/buttonStyles";
 import { GroupDot } from "@/components/GroupDot";
-import type { Student } from "@/data/types";
 import { GROUP_LABELS, type CaseloadEntry } from "@/logic/caseload";
 import type { DataIssue } from "@/logic/dataChecks";
 import { formatDay, formatMonth } from "@/logic/dates";
-import { correctField, setDeadlineDone, setTaskDone } from "@/logic/edits";
 import type { Reason } from "@/logic/priority";
+import { changes, type Change } from "@/store/api";
 import type { OpenForm } from "./EditForm";
 import { useReview } from "./ReviewContext";
 
 interface Props {
   entry: CaseloadEntry;
   headingRef: Ref<HTMLHeadingElement>;
-  onChange: (message: string, student: Student) => void;
+  isSaving: boolean;
+  onChange: (message: string, change: Change) => void;
   onOpenForm: (form: OpenForm) => void;
 }
 
@@ -25,7 +25,7 @@ interface Row {
 }
 
 /** Every reason the student is flagged, each with the button that fixes it. */
-export function ActionList({ entry, headingRef, onChange, onOpenForm }: Props) {
+export function ActionList({ entry, headingRef, isSaving, onChange, onOpenForm }: Props) {
   const { now } = useReview();
   const { student, priority, issues } = entry;
 
@@ -47,13 +47,13 @@ export function ActionList({ entry, headingRef, onChange, onOpenForm }: Props) {
       case "deadline": {
         const deadline = student.deadlines.find((d) => d.id === reason.itemId)!;
         return row(formatDay(deadline.day, now), "Mark done", () =>
-          onChange("Marked done.", setDeadlineDone(student, deadline.id, true)),
+          onChange("Marked done.", changes.deadlineDone(deadline.id, true)),
         );
       }
       case "overdue": {
         const task = student.tasks.find((t) => t.id === reason.itemId)!;
         return row(`Was due ${formatDay(task.dueDay, now)}`, "Mark received", () =>
-          onChange(`${task.title} received.`, setTaskDone(student, task.id, true)),
+          onChange(`${task.title} received.`, changes.taskDone(task.id, true)),
         );
       }
       case "quiet": {
@@ -84,7 +84,7 @@ export function ActionList({ entry, headingRef, onChange, onOpenForm }: Props) {
         detail: options.map((o) => `${show(o.value)} from ${o.source.toLowerCase()}, ${formatDay(o.recordedDay, now)}`).join(". "),
         buttons: options.map((o) => ({
           label: `Use ${show(o.value)}`,
-          onClick: () => onChange(`Set to ${show(o.value)}.`, correctField(student, field, String(o.value))),
+          onClick: () => onChange(`Set to ${show(o.value)}.`, changes.field(field, String(o.value))),
         })),
       };
     }
@@ -93,7 +93,7 @@ export function ActionList({ entry, headingRef, onChange, onOpenForm }: Props) {
         key,
         title,
         detail: `Graduated ${formatMonth(student.profile.graduation[0].value)}`,
-        buttons: [{ label: "Mark as graduated", onClick: () => onChange("Status updated.", correctField(student, field, "Graduated")) }],
+        buttons: [{ label: "Mark as graduated", onClick: () => onChange("Status updated.", changes.field(field, "Graduated")) }],
       };
     }
     const { mcatTestDay } = student.profile;
@@ -111,21 +111,21 @@ export function ActionList({ entry, headingRef, onChange, onOpenForm }: Props) {
 
   return (
     <>
-      <h3 ref={headingRef} tabIndex={-1} className="mb-3 flex items-center gap-2.5 text-lg font-medium outline-none">
+      <h3 ref={headingRef} tabIndex={-1} className="mb-1.5 flex items-baseline gap-2 text-heading font-medium outline-none">
         <GroupDot group={priority.group} />
         {GROUP_LABELS[priority.group]}
       </h3>
-      {rows.length === 0 && <p className="pb-2">Nothing needs action.</p>}
+      {rows.length === 0 && <p className="border-t border-line py-2.5 text-muted">Nothing needs action.</p>}
       <ul>
         {rows.map((row) => (
-          <li key={row.key} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-[#dde1de] py-3">
+          <li key={row.key} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line py-2.5">
             <div className="min-w-0 flex-[1_1_220px]">
               <p className="font-medium">{row.title}</p>
-              <p className="text-[15px] text-muted">{row.detail}</p>
+              <p className="text-meta text-muted">{row.detail}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {row.buttons.map(({ label, onClick }) => (
-                <button key={label} type="button" className={buttonStyles.dark} onClick={onClick}>{label}</button>
+                <button key={label} type="button" disabled={isSaving} className={buttonStyles.secondary} onClick={onClick}>{label}</button>
               ))}
             </div>
           </li>
