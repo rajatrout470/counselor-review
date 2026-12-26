@@ -130,6 +130,17 @@ export async function addDemoStudents(db: Queryable, userId: number) {
   );
 }
 
+/** Hands a guest's students and reviews to the account they created. */
+export async function moveCaseload(db: Queryable, fromId: number, toId: number) {
+  await db.query(
+    `INSERT INTO students (user_id, id, record, saved_on, version, previous_record, previous_saved_on)
+     SELECT $2, id, record, saved_on, version, previous_record, previous_saved_on FROM students WHERE user_id = $1`,
+    [fromId, toId],
+  );
+  await db.query("INSERT INTO reviews (user_id, week, student_id) SELECT $2, week, student_id FROM reviews WHERE user_id = $1", [fromId, toId]);
+  await db.query("DELETE FROM users WHERE id = $1 AND email IS NULL", [fromId]);
+}
+
 /** Back to the original demo students, with nobody reviewed. */
 export async function resetCaseload(userId: number) {
   await getDb().transaction(async (tx) => {

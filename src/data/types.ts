@@ -128,10 +128,10 @@ export interface SavedStudent extends Student {
   version: number;
 }
 
-/** The signed-in counselor. */
+/** The counselor using the app. Guests have no email. */
 export interface Account {
   name: string;
-  email: string;
+  email: string | null;
 }
 
 /** The basics a counselor fills in when adding a student, and can edit later. */

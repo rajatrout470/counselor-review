@@ -1,7 +1,6 @@
 import { connection, type NextRequest } from "next/server";
 import { fromIsoDate } from "@/logic/dates";
-import { SESSION_COOKIE } from "./cookieName";
-import { findSessionUser } from "./sessions";
+import { findSessionUser, readToken } from "./sessions";
 
 /** An error whose message is written for the counselor to read. */
 export class ApiError extends Error {
@@ -41,13 +40,13 @@ export function publicRoute<Context>(
   };
 }
 
-/** A route for signed-in counselors. Use this one unless there's a reason not to. */
+/** A route for counselors and guests with a session. Use this one unless there's a reason not to. */
 export function route<Context>(
   handler: (request: NextRequest, context: Context & { userId: number }) => unknown,
   successStatus?: number,
 ) {
   return publicRoute<Context>(async (request, context) => {
-    const user = await findSessionUser(request.cookies.get(SESSION_COOKIE)?.value);
+    const user = await findSessionUser(readToken(request));
     if (!user) throw new ApiError(401, "Your session has ended. Sign in again.");
     return handler(request, { ...context, userId: user.id });
   }, successStatus);
