@@ -10,7 +10,9 @@ import { changes, type Change } from "@/store/api";
 export type OpenForm =
   /** With interviewDay, books prep for that interview. */
   | { type: "session"; interviewDay?: Day }
-  | { type: "check-in" | "note" | "task" | "deadline" | "interview" }
+  /** With a title, starts the task from what the student still has to send. */
+  | { type: "task"; title?: string }
+  | { type: "check-in" | "note" | "deadline" | "interview" }
   | { type: "value"; field: IssueField };
 
 interface Props {
@@ -122,7 +124,7 @@ export function EditForm({ form, student, now, onSave, onClose }: Props) {
       )}
       {hasDate && !isPrep && (
         <Field label={TEXT_LABELS[type]}>
-          <input name="text" maxLength={200} autoComplete="off" className={fieldStyle} />
+          <input name="text" maxLength={200} autoComplete="off" defaultValue={form.type === "task" ? form.title : undefined} className={fieldStyle} />
         </Field>
       )}
       {hasDate && (

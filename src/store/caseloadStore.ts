@@ -1,5 +1,5 @@
 import type { Account, SavedStudent, StudentDetails } from "@/data/types";
-import { callApi, errorMessage, type Change } from "./api";
+import { callApi, errorMessage, goToLogin, SignedOutError, type Change } from "./api";
 import { showToast } from "./toast";
 
 // One copy of the server's data, shared by every screen and kept while the
@@ -33,20 +33,40 @@ export function subscribe(onChange: () => void) {
   return () => void listeners.delete(onChange);
 }
 
+let newGuest: Promise<unknown> | null = null;
+
+function readAll(today: string) {
+  return Promise.all([
+    callApi<Account>("GET", "/me", null),
+    callApi<SavedStudent[]>("GET", "/students", today),
+    callApi<string[]>("GET", "/reviews", today),
+  ]);
+}
+
+/** Opens the demo for a first-time visitor. Throws SignedOutError if a session has ended. */
+async function readAsVisitor(today: string) {
+  try {
+    return await readAll(today);
+  } catch (error) {
+    if (!(error instanceof SignedOutError) || state.account) throw error;
+    // Shared, so two loads at once don't start two demos.
+    newGuest ??= callApi("POST", "/guest", null).finally(() => (newGuest = null));
+    await newGuest;
+    return readAll(today);
+  }
+}
+
 /** Reads everything. Data already on screen stays there while this runs. */
 export async function load(today: string) {
   const hasData = state.status === "ready" && state.today === today;
   if (!hasData) update({ status: "loading", today });
   const writesBefore = writes;
   try {
-    const [account, students, reviewed] = await Promise.all([
-      callApi<Account>("GET", "/me", null),
-      callApi<SavedStudent[]>("GET", "/students", today),
-      callApi<string[]>("GET", "/reviews", today),
-    ]);
+    const [account, students, reviewed] = await readAsVisitor(today);
     const isStale = state.today !== today || (hasData && writes !== writesBefore);
     if (!isStale) update({ status: "ready", account, students, reviewed: new Set(reviewed) });
   } catch (error) {
+    if (error instanceof SignedOutError) return goToLogin();
     if (state.today !== today) return;
     // Another load may have finished meanwhile. Keep what it found.
     if (state.status === "ready") showToast({ message: errorMessage(error), isError: true });
@@ -58,6 +78,9 @@ async function write<T>(method: string, path: string, body?: unknown): Promise<T
   writes++;
   try {
     return await callApi<T>(method, path, state.today, body);
+  } catch (error) {
+    if (error instanceof SignedOutError) goToLogin();
+    throw error;
   } finally {
     writes++;
   }

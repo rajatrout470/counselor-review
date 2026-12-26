@@ -105,6 +105,34 @@ export interface LogEntry {
   text: string;
 }
 
+/** "review" means the counselor has a draft to read. */
+export type EssayStatus = "drafting" | "review" | "final";
+
+export interface Essay {
+  id: string;
+  title: string;
+  /** Most characters the application accepts, spaces included. */
+  limit: number;
+  status: EssayStatus;
+  text: string;
+  /** What the counselor wants changed. */
+  feedback: string;
+}
+
+/** One entry in the Work and Activities section of the application. */
+export interface WorkActivity {
+  id: string;
+  type: string;
+  name: string;
+  organization: string;
+  /** Null until the counselor or student gives a number. */
+  hours: number | null;
+  description: string;
+  isMeaningful: boolean;
+  /** Only for the most meaningful ones, which get extra space. */
+  whyMeaningful: string;
+}
+
 export interface Student {
   id: string;
   name: string;
@@ -121,6 +149,8 @@ export interface Student {
   interviews: Interview[];
   sessions: Session[];
   log: LogEntry[];
+  essays: Essay[];
+  activities: WorkActivity[];
 }
 
 /** A student as the server returns it. The version goes up with every change. */
@@ -128,10 +158,10 @@ export interface SavedStudent extends Student {
   version: number;
 }
 
-/** The signed-in counselor. */
+/** The counselor using the app. Guests have no email. */
 export interface Account {
   name: string;
-  email: string;
+  email: string | null;
 }
 
 /** The basics a counselor fills in when adding a student, and can edit later. */

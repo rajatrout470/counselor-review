@@ -6,5 +6,5 @@ export const instant = false;
 
 /** Opens on the first student to review. On a phone this shows only the list. */
 export default function ReviewPage() {
-  return <StudentDetail />;
+  return <StudentDetail view="week" />;
 }

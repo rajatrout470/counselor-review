@@ -2,7 +2,45 @@
 
 A weekly review tool for medical school admissions counselors. It shows where every student stands and who needs attention first.
 
-All student records are fictional.
+**Try it: https://counselor-review-mg2e.vercel.app** (no login needed)
+
+Every visitor gets their own copy of 35 fictional students, so change anything you like.
+
+## How it works
+
+A counselor has about 20 minutes a week for 30 to 40 students, so the app does the sorting:
+
+1. **Overview** says how many students need attention now, and why.
+2. **Review** goes through them in order. Each problem has a button that fixes it, and "Reviewed, next student" moves on.
+3. **Application**, a tab beside each student, holds their essays and activities and shows what is left before they can submit.
+4. **Students** finds anyone by name, school or stage.
+
+### Who comes first
+
+Each student gets points for these reasons ([src/logic/priority.ts](src/logic/priority.ts)):
+
+| Reason | Points |
+| --- | --- |
+| Interview within 7 days and no prep session | 60 |
+| Open deadline within 7 days | 60 |
+| Overdue task, counting only the latest one | 20, plus 1 per day late up to 15 |
+| No contact for 21 days | 15 |
+| No session booked | 10 |
+| Something missing or wrong in the record | 10 |
+
+50 points or more is "Needs attention now", and 20 or more is "Check in this week".
+
+### Design decisions
+
+- **What can't be recovered comes first.** A missed interview is gone, while a late task can still be done.
+- **Reasons, not scores.** The counselor sees "Interview in 3 days, no prep session", never the number, so they can disagree with it.
+- **Messy records are flagged, not guessed at.** If two MCAT scores disagree, the counselor picks the right one.
+- **Nothing is hard to take back.** Every change to a student can be undone from the message that confirms it, except deleting the student.
+- **Applications stay out of the weekly ranking.** They need longer than a quick review, so they have their own tab. "Ask" turns a gap into a task, and tasks do count.
+
+### Application limits
+
+MD and MD/PhD students follow AMCAS: a 5,300-character personal statement, up to 15 activities of 700 characters, and up to 3 most meaningful ones with 1,325 more. MD/PhD adds essays of 3,000 and 10,000 characters. DO students follow AACOMAS: the same statement length, any number of activities and no most meaningful ones. Published guides disagree on its activity length, so the app uses the shortest, 600. The rules are in [src/logic/application.ts](src/logic/application.ts).
 
 ## Run it locally
 
@@ -24,13 +62,15 @@ Changes are saved in Postgres, hosted by [Neon](https://neon.com). Any other Pos
 
 The tables are in [src/server/schema.sql](src/server/schema.sql). `npm run db:setup` creates them and is safe to run again. Tests use a Postgres that runs inside the test, so they never touch your database.
 
-Each new account starts with the demo students, and "Reset demo data" in the account menu brings them back.
+Everyone starts with the demo students, and "Reset demo data" in the account menu brings them back.
 
 `npm run db:import` copies accounts and students from `data/caseload.db`, the SQLite file the app used before. It only works while the new database is empty.
 
 ## Accounts
 
-Counselors sign up with an email and password, and each one sees only their own students. Anyone who can reach the site can sign up.
+Nobody has to sign in. A first visit starts a guest with their own copy of the demo students, tied to a cookie that lasts 30 days. Guests nobody can return to are deleted when the next one starts.
+
+An account is for coming back later or from another device. Signing up as a guest keeps the changes made so far. Each counselor sees only their own students, and anyone who can reach the site can sign up.
 
 Passwords are stored as scrypt hashes. Signing in lasts 30 days. Ten wrong passwords in a row lock that email for 15 minutes. There is no email service, so a forgotten password can't be reset from the site.
 
@@ -47,10 +87,11 @@ Colours, text sizes, corners and the one shadow are named in `src/app/globals.cs
 
 ## API
 
-Every route except sign-up, sign-in and sign-out needs you to be signed in. Student and review routes, except delete, also need `?today=2026-12-28`, the counselor's own date. Days in a record are relative to it: 0 is today, 3 is in three days. Changes to a student return the updated student, and errors return `{ "error": "..." }`.
+Every route except the first four needs a session, as a guest or an account. Student and review routes, except delete, also need `?today=2026-12-28`, the counselor's own date. Days in a record are relative to it: 0 is today, 3 is in three days. Changes to a student return the updated student, and errors return `{ "error": "..." }`.
 
 | Method and route | What it does | Body |
 | --- | --- | --- |
+| `POST /api/guest` | Start as a guest | |
 | `POST /api/signup` | Create an account and sign in | `name`, `email`, `password` |
 | `POST /api/login` | Sign in | `email`, `password` |
 | `POST /api/logout` | Sign out | |
@@ -68,6 +109,11 @@ Every route except sign-up, sign-in and sign-out needs you to be signed in. Stud
 | `PATCH /api/students/[id]/tasks/[itemId]` | Mark a task done or reopen it | `done` |
 | `POST /api/students/[id]/deadlines` | Add a deadline | `title`, `day` |
 | `PATCH /api/students/[id]/deadlines/[itemId]` | Mark a deadline done or reopen it | `done` |
+| `POST /api/students/[id]/essays` | Add an essay | `title`, `limit`, `status`, `text`, `feedback` |
+| `PUT`, `DELETE /api/students/[id]/essays/[itemId]` | Replace or delete an essay | Same as adding |
+| `POST /api/students/[id]/activities` | Add an activity | `type`, `name`, `organization`, `hours`, `description`, `isMeaningful`, `whyMeaningful` |
+| `PUT`, `DELETE /api/students/[id]/activities/[itemId]` | Replace or delete an activity | Same as adding |
+| `POST /api/students/[id]/activities/from-record` | Start the list from the student's record | |
 | `POST /api/students/[id]/undo` | Undo the last change | `version` |
 | `GET /api/reviews` | IDs reviewed this week | |
 | `PATCH /api/reviews` | Mark students reviewed or not | `studentIds`, `reviewed` |

@@ -9,7 +9,7 @@ import { callApi, errorMessage } from "@/store/api";
 
 const TEXT = {
   login: { title: "Sign in", intro: "See which of your students need you this week.", button: "Sign in", busy: "Signing in…", question: "New here?", link: "Create an account", href: "/signup" },
-  signup: { title: "Create your account", intro: "You start with 35 fictional students.", button: "Create account", busy: "Creating…", question: "Already have an account?", link: "Sign in", href: "/login" },
+  signup: { title: "Create your account", intro: "Your students and the changes you made in the demo come with you.", button: "Create account", busy: "Creating…", question: "Already have an account?", link: "Sign in", href: "/login" },
 };
 
 /** Where the visitor was heading. Ignores addresses on other websites. */
@@ -75,6 +75,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       <p className="mt-6 text-muted">
         {text.question} <Link href={text.href} className={buttonStyles.quiet}>{text.link}</Link>
       </p>
+      <p><Link href="/" className={buttonStyles.quiet}>Continue without an account</Link></p>
     </main>
   );
 }

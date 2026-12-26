@@ -1,4 +1,4 @@
-import type { Deadline, Interview, LogEntry, Recorded, Session, Student, StudentDetails, Task } from "@/data/types";
+import type { Deadline, Essay, Interview, LogEntry, Recorded, Session, Student, StudentDetails, Task, WorkActivity } from "@/data/types";
 import type { IssueField } from "./dataChecks";
 
 // Each edit returns a changed copy of the student. Nothing here saves: the
@@ -35,6 +35,27 @@ export function addInterview(student: Student, interview: Interview): Student {
   return { ...student, interviews: [...student.interviews, interview].sort((a, b) => a.day - b.day) };
 }
 
+/** Replaces the item with the same ID, or adds it at the end. */
+function put<T extends { id: string }>(items: T[], item: T): T[] {
+  return items.some((i) => i.id === item.id) ? items.map((i) => (i.id === item.id ? item : i)) : [...items, item];
+}
+
+export function putEssay(student: Student, essay: Essay): Student {
+  return { ...student, essays: put(student.essays, essay) };
+}
+
+export function removeEssay(student: Student, id: string): Student {
+  return { ...student, essays: student.essays.filter((e) => e.id !== id) };
+}
+
+export function putActivity(student: Student, activity: WorkActivity): Student {
+  return { ...student, activities: put(student.activities, activity) };
+}
+
+export function removeActivity(student: Student, id: string): Student {
+  return { ...student, activities: student.activities.filter((a) => a.id !== id) };
+}
+
 export function getDetails({ name, pronouns, stage, goals, profile }: Student): StudentDetails {
   const { degree, cycle, reapplicant } = goals;
   const { status, school, homeState } = profile;
@@ -61,7 +82,7 @@ export function newStudent(id: string, details: StudentDetails): Student {
     experience: { clinical: null, research: null, volunteering: null, leadership: null, awards: null, employment: null },
     goals: { degree: details.degree, reapplicant: false, cycle: details.cycle, specialties: [], targets: [] },
     answers: { goal: null, values: null, helpWanted: null },
-    tasks: [], deadlines: [], interviews: [], sessions: [], log: [],
+    tasks: [], deadlines: [], interviews: [], sessions: [], log: [], essays: [], activities: [],
   };
   return setDetails(blank, details);
 }

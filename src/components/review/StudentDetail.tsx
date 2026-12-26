@@ -14,6 +14,7 @@ import { changes, errorMessage, type Change } from "@/store/api";
 import { changeStudent, removeStudent, setReviewed, undoChange } from "@/store/caseloadStore";
 import { showToast } from "@/store/toast";
 import { ActionList } from "./ActionList";
+import { ApplicationView } from "./ApplicationView";
 import { DateList } from "./DateList";
 import { EditForm, type OpenForm } from "./EditForm";
 import { RecordPanel } from "./RecordPanel";
@@ -26,14 +27,18 @@ function findNext(visible: CaseloadEntry[], currentId: string, reviewed: Readonl
   return visible.find(({ student }) => student.id !== currentId && !reviewed.has(student.id));
 }
 
-export function StudentDetail() {
+interface DetailProps {
+  view: "week" | "application";
+}
+
+export function StudentDetail({ view }: DetailProps) {
   const { current } = useReview();
   if (!current) return null; // ReviewShell explains why.
   // The key starts each student fresh: no open form, scrolled to the top.
-  return <Detail key={current.student.id} entry={current} />;
+  return <Detail key={current.student.id} entry={current} view={view} />;
 }
 
-function Detail({ entry }: { entry: CaseloadEntry }) {
+function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
   const { now, visible, reviewed } = useReview();
   const { student, priority } = entry;
   const router = useRouter();
@@ -45,6 +50,11 @@ function Detail({ entry }: { entry: CaseloadEntry }) {
   const next = findNext(visible, student.id, reviewed);
   const { degree, reapplicant, cycle } = student.goals;
   const firstName = student.name.split(" ")[0];
+  const drafts = student.essays.filter((e) => e.status === "review").length;
+  const tabs = [
+    { key: "week", label: "This week", href: `/review/${student.id}` },
+    { key: "application", label: drafts ? `Application, ${drafts} to read` : "Application", href: `/review/${student.id}/application` },
+  ];
 
   async function undo(changed: SavedStudent) {
     try {
@@ -99,7 +109,7 @@ function Detail({ entry }: { entry: CaseloadEntry }) {
   return (
     <main className="flex flex-col rounded-card bg-card lg:h-full lg:overflow-hidden">
       {/* Stays put on wide screens, so finishing a review never needs scrolling back. */}
-      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 pt-3 pb-4 md:px-8 lg:h-23 lg:flex-none lg:flex-nowrap lg:border-b lg:border-line lg:py-0">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 pt-3 pb-4 md:px-8 lg:h-23 lg:flex-none lg:flex-nowrap lg:py-0">
         <Link href="/review" className={`${buttonStyles.quiet} w-full justify-start lg:hidden`}>Back to list</Link>
         <div className="min-w-0 flex-1">
           <h2 className="text-title font-medium">{student.name}</h2>
@@ -110,7 +120,24 @@ function Detail({ entry }: { entry: CaseloadEntry }) {
         <div className="max-lg:hidden">{reviewButton}</div>
       </header>
 
+      <nav aria-label={student.name} className="mb-6 flex flex-none gap-6 border-b border-line px-5 md:px-8 lg:mb-0">
+        {tabs.map(({ key, label, href }) => (
+          <Link
+            key={key}
+            href={href}
+            replace
+            aria-current={view === key ? "page" : undefined}
+            className={`-mb-px flex min-h-10 items-center border-b-2 pointer-coarse:min-h-11 ${view === key ? "border-brand font-medium" : "border-transparent text-soft hover:text-ink"}`}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+
       <div className="min-h-0 flex-1 px-5 pb-10 md:px-8 lg:overflow-y-auto lg:pt-6">
+        {view === "application" ? (
+          <ApplicationView entry={entry} isSaving={isSaving} onSave={save} onSaveNow={saveNow} onOpenForm={setForm} />
+        ) : (
         <div className="@container flex max-w-[960px] flex-col gap-10">
           <section>
             <ActionList
@@ -142,6 +169,7 @@ function Detail({ entry }: { entry: CaseloadEntry }) {
             </div>
           </div>
         </div>
+        )}
       </div>
       <div className="sticky bottom-0 rounded-b-card border-t border-line bg-card px-5 py-3 lg:hidden">{reviewButton}</div>
 

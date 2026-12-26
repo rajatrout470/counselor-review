@@ -1,8 +1,9 @@
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import type { Account } from "@/data/types";
-import { addDemoStudents } from "./caseload";
+import { addDemoStudents, moveCaseload } from "./caseload";
 import { getDb } from "./db";
 import { ApiError } from "./http";
+import { createSession } from "./sessions";
 
 type User = Account & { id: number };
 
@@ -31,7 +32,8 @@ async function isCorrect(password: string, hash: string): Promise<boolean> {
 /** Checked when no account matches, so both cases take the same time. */
 const UNUSED_HASH = `${"0".repeat(32)}:${"0".repeat(128)}`;
 
-export async function createAccount(name: string, email: string, password: string): Promise<User> {
+/** With a guest, their demo becomes the account, so they keep what they changed. */
+export async function createAccount(name: string, email: string, password: string, guestId: number | null): Promise<User> {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ApiError(400, "Enter a full email address.");
   if (password.length < MIN_PASSWORD_LENGTH) {
     throw new ApiError(400, `Use at least ${MIN_PASSWORD_LENGTH} characters for your password.`);
@@ -43,9 +45,28 @@ export async function createAccount(name: string, email: string, password: strin
       [name, email, hash],
     );
     if (!rows[0]) throw new ApiError(409, "This email already has an account. Sign in instead.");
-    await addDemoStudents(tx, rows[0].id);
-    return { id: rows[0].id, name, email };
+    const { id } = rows[0];
+    if (guestId === null) await addDemoStudents(tx, id);
+    else await moveCaseload(tx, guestId, id);
+    return { id, name, email };
   });
+}
+
+/** Starts a guest with their own demo students, so visitors never see each other's changes. */
+export function createGuest(): Promise<Account & { token: string }> {
+  return getDb().transaction(async (tx) => {
+    const account = { name: "Guest", email: null };
+    const { rows } = await tx.query<{ id: number }>("INSERT INTO users (name) VALUES ($1) RETURNING id", [account.name]);
+    await addDemoStudents(tx, rows[0].id);
+    const token = await createSession(tx, rows[0].id); // Also clears expired sessions.
+    // Without a session nobody can get back to a guest's students.
+    await tx.query("DELETE FROM users WHERE email IS NULL AND NOT EXISTS (SELECT 1 FROM sessions WHERE user_id = users.id)");
+    return { ...account, token };
+  });
+}
+
+export async function deleteGuest(id: number) {
+  await getDb().query("DELETE FROM users WHERE id = $1 AND email IS NULL", [id]);
 }
 
 /**

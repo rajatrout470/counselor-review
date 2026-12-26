@@ -14,11 +14,14 @@ interface Row {
   previous_record: Student | null;
 }
 
+/** Records saved before the app had essays and activities don't include them. */
+const NO_APPLICATION = { essays: [], activities: [] };
+
 /** Real days may have passed since the record was saved, so move its dates along. */
 function toStudent({ record, saved_on, version }: Row, today: Date): SavedStudent {
   const student =
     saved_on === null ? avoidWeekends(record, today) : shiftDays(record, -daysBetween(saved_on, today));
-  return { ...student, version };
+  return { ...NO_APPLICATION, ...student, version };
 }
 
 /** With a lock, other changes to this student wait until the transaction ends. */
@@ -128,6 +131,17 @@ export async function addDemoStudents(db: Queryable, userId: number) {
      SELECT $1, student->>'id', student FROM jsonb_array_elements($2::jsonb) AS student`,
     [userId, JSON.stringify(demoStudents)],
   );
+}
+
+/** Hands a guest's students and reviews to the account they created. */
+export async function moveCaseload(db: Queryable, fromId: number, toId: number) {
+  await db.query(
+    `INSERT INTO students (user_id, id, record, saved_on, version, previous_record, previous_saved_on)
+     SELECT $2, id, record, saved_on, version, previous_record, previous_saved_on FROM students WHERE user_id = $1`,
+    [fromId, toId],
+  );
+  await db.query("INSERT INTO reviews (user_id, week, student_id) SELECT $2, week, student_id FROM reviews WHERE user_id = $1", [fromId, toId]);
+  await db.query("DELETE FROM users WHERE id = $1 AND email IS NULL", [fromId]);
 }
 
 /** Back to the original demo students, with nobody reviewed. */

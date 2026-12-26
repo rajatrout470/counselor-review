@@ -6,5 +6,5 @@ export const instant = false;
 
 /** ReviewShell reads the ID from the address and handles unknown students. */
 export default function StudentPage() {
-  return <StudentDetail />;
+  return <StudentDetail view="week" />;
 }
