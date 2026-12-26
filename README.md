@@ -24,7 +24,7 @@ Changes are saved in Postgres, hosted by [Neon](https://neon.com). Any other Pos
 
 The tables are in [src/server/schema.sql](src/server/schema.sql). `npm run db:setup` creates them and is safe to run again. Tests use a Postgres that runs inside the test, so they never touch your database.
 
-Each new account starts with the demo students, and "Reset demo data" on the Overview page brings them back.
+Each new account starts with the demo students, and "Reset demo data" in the account menu brings them back.
 
 `npm run db:import` copies accounts and students from `data/caseload.db`, the SQLite file the app used before. It only works while the new database is empty.
 
@@ -35,6 +35,15 @@ Counselors sign up with an email and password, and each one sees only their own 
 Passwords are stored as scrypt hashes. Signing in lasts 30 days. Ten wrong passwords in a row lock that email for 15 minutes. There is no email service, so a forgotten password can't be reset from the site.
 
 Serve the site over HTTPS anywhere but your own computer. The host must pass on the `x-forwarded-proto` header if it handles HTTPS itself.
+
+## Design
+
+Colours, text sizes, corners and the one shadow are named in `src/app/globals.css`, with a light and a dark value for each colour. Buttons, fields and tables share the classes in `src/components/buttonStyles.ts` and `tableStyles.ts`. Use those names instead of raw values.
+
+- One white card per job, on a flat ground. Inside a card, use hairlines and space, not more boxes.
+- Sage green marks where you are and what you can act on. Red is for late or wrong. Coloured dots show a student's status, and only in lists that mix statuses or head a group.
+- One main button per screen, for what the counselor came to do.
+- Use words before icons, and only show numbers the app really has.
 
 ## API
 
