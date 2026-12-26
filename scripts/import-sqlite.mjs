@@ -2,6 +2,7 @@
 // db:setup. The SQLite file is only read. Everyone has to sign in again.
 import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
+import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import pg from "pg";
 
 if (!process.env.DATABASE_URL) {
@@ -11,6 +12,8 @@ if (!process.env.DATABASE_URL) {
 
 const file = process.argv[2] ?? fileURLToPath(new URL("../data/caseload.db", import.meta.url));
 const sqlite = new Database(file, { readonly: true, fileMustExist: true });
+// The default of 250 ms is too short for a database far away. See src/server/db.ts.
+setDefaultAutoSelectFamilyAttemptTimeout(1_000);
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 15_000 });
 await client.connect();
 try {

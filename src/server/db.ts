@@ -1,4 +1,9 @@
+import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { Pool } from "pg";
+
+// Node gives each address of the database 250 ms to answer, which is too short
+// for a server far away: every attempt is dropped and connecting never succeeds.
+setDefaultAutoSelectFamilyAttemptTimeout(1_000);
 
 export interface Queryable {
   query<T>(text: string, params?: unknown[]): Promise<{ rows: T[] }>;
