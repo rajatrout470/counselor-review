@@ -59,8 +59,8 @@ function ReviewContent({ now, caseload, reviewed, children }: ContentProps) {
 
   return (
     <ReviewContext value={{ now, current, visible, reviewed }}>
-      <div className="flex min-h-0 flex-1 gap-5 px-3 pb-3 md:px-7 md:pb-7 lg:h-[calc(100dvh-80px)] lg:flex-none">
-        <div className={`min-w-0 flex-1 lg:max-w-[400px] ${id ? "max-lg:hidden" : ""}`}>
+      <div className="mx-auto flex min-h-0 w-full max-w-[1440px] flex-1 gap-4 px-3 pt-4 pb-6 md:px-6 lg:h-[calc(100dvh-72px)] lg:flex-none">
+        <div className={`min-w-0 flex-1 lg:max-w-[340px] ${id ? "max-lg:hidden" : ""}`}>
           <StudentPicker
             query={query}
             onQueryChange={setQuery}

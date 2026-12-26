@@ -15,8 +15,8 @@ export function SessionLog({ student, now, onOpenForm }: Props) {
   return (
     <section>
       <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4">
-        <h3 className="text-lg font-medium">Sessions and notes</h3>
-        <span className="flex gap-3.5">
+        <h3 className="text-heading font-medium">Sessions and notes</h3>
+        <span className="flex gap-4">
           <button type="button" className={buttonStyles.quiet} onClick={() => onOpenForm({ type: "session" })}>Schedule</button>
           <button type="button" className={buttonStyles.quiet} onClick={() => onOpenForm({ type: "note" })}>Add note</button>
         </span>

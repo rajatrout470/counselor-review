@@ -1,14 +1,25 @@
 "use client";
 
-import { Avatar } from "@/components/Avatar";
-import { buttonStyles } from "@/components/buttonStyles";
+import { useId, useState } from "react";
+import { DialogForm } from "@/components/DialogForm";
 import { callApi, errorMessage } from "@/store/api";
+import { resetDemo } from "@/store/caseloadStore";
+import { setTheme, useTheme } from "@/store/theme";
 import { showToast } from "@/store/toast";
 import { useAccount } from "@/store/useCaseload";
 
+function initials(name: string): string {
+  const words = name.split(/\s+/).filter(Boolean);
+  return [words[0], words.length > 1 ? words.at(-1) : ""].map((word) => [...(word ?? "")][0]?.toUpperCase() ?? "").join("");
+}
+
+/** The counselor's account, and the settings nobody needs during a review. */
 export function AccountMenu() {
   const account = useAccount();
-  if (!account) return <span className="size-11 flex-none" />;
+  const isDark = useTheme() === "dark";
+  const [isResetting, setIsResetting] = useState(false);
+  const id = useId();
+  if (!account) return <span className="size-12" />;
 
   async function signOut() {
     try {
@@ -21,17 +32,44 @@ export function AccountMenu() {
     }
   }
 
+  const item = "flex min-h-9 w-full cursor-pointer items-center justify-between rounded-row px-3 text-left -outline-offset-2 hover:bg-hover pointer-coarse:min-h-11";
   return (
     <>
-      <button type="button" popoverTarget="account-menu" aria-label="Your account" className="flex size-11 flex-none cursor-pointer items-center justify-center rounded-full hover:bg-white">
-        <Avatar name={account.name} />
+      <button
+        type="button"
+        popoverTarget={id}
+        aria-label={`Account: ${account.name}`}
+        className="flex h-12 flex-none cursor-pointer items-center gap-2.5 rounded-full bg-card p-1 hover:bg-hover md:pr-4"
+      >
+        <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-full bg-selected font-medium text-link">{initials(account.name)}</span>
+        <span className="max-w-36 truncate max-md:hidden">{account.name}</span>
       </button>
       {/* The browser closes a popover on Escape or a click outside. */}
-      <div id="account-menu" popover="auto" className="fixed inset-auto top-17 right-4 m-0 w-72 rounded-3xl border border-line bg-white p-5 text-ink shadow-lg md:right-7">
-        <p className="font-medium">{account.name}</p>
-        <p className="mb-3 truncate text-[15px] text-muted">{account.email}</p>
-        <button type="button" className={`${buttonStyles.dark} w-full`} onClick={signOut}>Sign out</button>
+      <div id={id} popover="auto" className="fixed inset-auto top-20 right-3 m-0 w-64 rounded-card bg-card p-2.5 text-ink shadow-overlay md:right-6 min-[1440px]:right-[calc(50vw-696px)]">
+        <div className="mb-1.5 border-b border-line px-3 pt-1.5 pb-2.5">
+          <p className="truncate font-medium">{account.name}</p>
+          <p className="truncate text-meta text-muted">{account.email}</p>
+        </div>
+        <button type="button" role="switch" aria-checked={isDark} className={item} onClick={() => setTheme(isDark ? "light" : "dark")}>
+          Dark mode <span aria-hidden="true" className="text-muted">{isDark ? "On" : "Off"}</span>
+        </button>
+        <button type="button" popoverTarget={id} popoverTargetAction="hide" className={item} onClick={() => setIsResetting(true)}>Reset demo data</button>
+        <button type="button" className={item} onClick={signOut}>Sign out</button>
       </div>
+      {isResetting && (
+        <DialogForm
+          title="Reset demo data?"
+          submitLabel="Reset everything"
+          isDanger
+          onSubmit={async () => {
+            await resetDemo();
+            showToast({ message: "Demo data reset." });
+          }}
+          onClose={() => setIsResetting(false)}
+        >
+          <p>This undoes every change, removes students you added and brings back the original 35. They are all fictional.</p>
+        </DialogForm>
+      )}
     </>
   );
 }

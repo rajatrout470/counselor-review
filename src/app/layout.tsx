@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
+import { Manrope } from "next/font/google";
 import { Suspense } from "react";
-import { AppHeader } from "@/components/AppHeader";
 import { Toaster } from "@/components/Toaster";
+import { TopBar, TopBarFrame } from "@/components/TopBar";
+import { THEME_SCRIPT } from "@/store/themeScript";
 import "./globals.css";
+
+const manrope = Manrope({ subsets: ["latin", "latin-ext"], variable: "--font-manrope" });
 
 export const metadata: Metadata = {
   title: "Caseload",
@@ -14,10 +17,14 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={GeistSans.variable}>
+    // The script changes data-theme before React starts, so the two won't match.
+    <html lang="en" className={manrope.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-dvh flex-col">
-        <Suspense fallback={<div className="h-20" />}>
-          <AppHeader />
+        <Suspense fallback={<TopBarFrame />}>
+          <TopBar />
         </Suspense>
         {children}
         <Toaster />

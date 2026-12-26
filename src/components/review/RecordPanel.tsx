@@ -60,13 +60,13 @@ export function RecordPanel({ student, issues, now, onEditDetails, onEditField }
   ];
 
   return (
-    <aside className="flex flex-col gap-8">
+    <aside className="flex flex-col gap-10">
       {quotes.some(([, text]) => text) && <section>
-        <h3 className="mb-2 text-lg font-medium">In {student.name.split(" ")[0]}&apos;s words</h3>
-        <dl className="flex flex-col gap-3">
+        <h3 className="mb-1 flex min-h-9 items-center text-heading font-medium pointer-coarse:min-h-11">In {student.name.split(" ")[0]}&apos;s words</h3>
+        <dl className="flex flex-col gap-3 border-t border-line pt-3">
           {quotes.map(([label, text]) => text && (
             <div key={label}>
-              <dt className="text-[15px] text-muted">{label}</dt>
+              <dt className="text-meta text-muted">{label}</dt>
               <dd>{text}</dd>
             </div>
           ))}
@@ -74,14 +74,14 @@ export function RecordPanel({ student, issues, now, onEditDetails, onEditField }
       </section>}
       <section>
         <div className="mb-1 flex items-center justify-between gap-4">
-          <h3 className="text-lg font-medium">Record</h3>
+          <h3 className="text-heading font-medium">Record</h3>
           <button type="button" className={buttonStyles.quiet} onClick={onEditDetails}>Edit details</button>
         </div>
-        <dl>
+        <dl className="border-t border-line pt-1.5">
           {fields.map(([label, value, field]) => (
-            <div key={label} className="grid grid-cols-[104px_minmax(0,1fr)_auto] gap-x-3 py-1.5">
+            <div key={label} className="grid grid-cols-[92px_minmax(0,1fr)_auto] gap-x-3 py-1.5">
               <dt className="text-muted">{label}</dt>
-              <dd className={field && problems.has(field) ? "font-medium text-[#b3300a]" : value ? "" : "text-muted"}>
+              <dd className={field && problems.has(field) ? "font-medium text-danger" : value ? "" : "text-muted"}>
                 {value || "Not recorded"}
               </dd>
               {field && EDITABLE.includes(field) && (
@@ -89,7 +89,7 @@ export function RecordPanel({ student, issues, now, onEditDetails, onEditField }
                   <button
                     type="button"
                     aria-label={`Edit ${label}`}
-                    className="-my-2.5 min-h-11 cursor-pointer px-1 text-[15px] text-muted underline decoration-[#9aa19d] underline-offset-4 hover:text-ink"
+                    className="-my-2 min-h-9 cursor-pointer px-1 pointer-coarse:min-h-11 text-link underline-offset-4 hover:underline"
                     onClick={() => onEditField(field)}
                   >
                     Edit

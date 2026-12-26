@@ -39,8 +39,8 @@ export function DialogForm({ title, submitLabel, isDanger, onSubmit, onClose, ch
     <Dialog title={title} onClose={onClose}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         {children}
-        <p role="alert" className="font-medium text-[#b3300a] empty:hidden">{error}</p>
-        <div className="mt-1 flex flex-row-reverse justify-start gap-5">
+        <p role="alert" className="font-medium text-danger empty:hidden">{error}</p>
+        <div className="mt-1 flex flex-row-reverse justify-start gap-4">
           <button type="submit" disabled={isSaving} className={isDanger ? buttonStyles.danger : buttonStyles.primary}>
             {isSaving ? "Saving…" : submitLabel}
           </button>
@@ -53,7 +53,7 @@ export function DialogForm({ title, submitLabel, isDanger, onSubmit, onClose, ch
 
 export function Field({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
   return (
-    <label className={`flex min-w-0 flex-col gap-1 text-[15px] text-soft ${className}`}>
+    <label className={`flex min-w-0 flex-col gap-1 text-meta text-soft ${className}`}>
       {label}
       {children}
     </label>

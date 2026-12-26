@@ -1,21 +1,33 @@
-/** Grey panels in the shape of the page that is about to appear. */
+const BAR = "rounded-full bg-hover";
+const CARD = "rounded-card bg-card px-6 py-4";
+
+function Rows({ count }: { count: number }) {
+  return Array.from({ length: count }, (_, n) => (
+    <div key={n} className="flex flex-col gap-2 border-b border-line py-3.5">
+      <div className={`${BAR} h-3.5 w-2/5`} />
+      <div className={`${BAR} h-3 w-3/5`} />
+    </div>
+  ));
+}
+
+/** The outline of the page that is about to appear, so nothing jumps when it does. */
 export function Loading({ layout = "page" }: { layout?: "page" | "review" }) {
-  const panel = "animate-pulse rounded-panel bg-white/70 motion-reduce:animate-none";
   return (
-    <div role="status" className="w-full flex-1">
+    <div role="status" className="w-full flex-1 animate-pulse motion-reduce:animate-none">
       <span className="sr-only">Loading your students…</span>
       {layout === "review" ? (
-        <div className="flex gap-5 px-3 pb-3 md:px-7 md:pb-7 lg:h-[calc(100dvh-80px)]">
-          <div className={`${panel} h-[70dvh] flex-1 lg:h-full lg:max-w-[400px]`} />
-          <div className={`${panel} flex-1 max-lg:hidden`} />
+        <div className="mx-auto flex max-w-[1440px] gap-4 px-3 pt-4 pb-6 md:px-6 lg:h-[calc(100dvh-72px)] lg:*:overflow-hidden">
+          <div className={`${CARD} flex-1 lg:max-w-[340px]`}><Rows count={9} /></div>
+          <div className={`${CARD} flex-1 max-lg:hidden`}>
+            <div className={`${BAR} h-6 w-56`} />
+            <div className={`${BAR} mt-3 mb-10 h-3.5 w-80`} />
+            <Rows count={6} />
+          </div>
         </div>
       ) : (
-        <div className="mx-auto flex max-w-[1536px] flex-col gap-5 px-4 pb-8 md:px-7">
-          <div className="my-2 h-[84px] w-72 max-w-full animate-pulse rounded-3xl bg-white/70 motion-reduce:animate-none" />
-          <div className="grid gap-5 md:grid-cols-3">
-            {[1, 2, 3].map((n) => <div key={n} className={`${panel} h-[300px] max-md:h-40`} />)}
-          </div>
-          <div className={`${panel} h-80`} />
+        <div className="mx-auto max-w-[1440px] px-3 pt-8 pb-6 md:px-6">
+          <div className="mb-6 h-12 w-72 max-w-full rounded-full bg-card" />
+          <div className={CARD}><Rows count={8} /></div>
         </div>
       )}
     </div>

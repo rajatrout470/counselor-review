@@ -111,21 +111,21 @@ export function ActionList({ entry, headingRef, isSaving, onChange, onOpenForm }
 
   return (
     <>
-      <h3 ref={headingRef} tabIndex={-1} className="mb-3 flex items-center gap-2.5 text-lg font-medium outline-none">
+      <h3 ref={headingRef} tabIndex={-1} className="mb-1.5 flex items-baseline gap-2 text-heading font-medium outline-none">
         <GroupDot group={priority.group} />
         {GROUP_LABELS[priority.group]}
       </h3>
-      {rows.length === 0 && <p className="pb-2">Nothing needs action.</p>}
+      {rows.length === 0 && <p className="border-t border-line py-2.5 text-muted">Nothing needs action.</p>}
       <ul>
         {rows.map((row) => (
-          <li key={row.key} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-[#dde1de] py-3">
+          <li key={row.key} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line py-2.5">
             <div className="min-w-0 flex-[1_1_220px]">
               <p className="font-medium">{row.title}</p>
-              <p className="text-[15px] text-muted">{row.detail}</p>
+              <p className="text-meta text-muted">{row.detail}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {row.buttons.map(({ label, onClick }) => (
-                <button key={label} type="button" disabled={isSaving} className={buttonStyles.dark} onClick={onClick}>{label}</button>
+                <button key={label} type="button" disabled={isSaving} className={buttonStyles.secondary} onClick={onClick}>{label}</button>
               ))}
             </div>
           </li>

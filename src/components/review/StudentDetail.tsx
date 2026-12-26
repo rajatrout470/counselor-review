@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { Avatar } from "@/components/Avatar";
 import { buttonStyles } from "@/components/buttonStyles";
 import { DialogForm } from "@/components/DialogForm";
 import { StudentForm } from "@/components/StudentForm";
@@ -94,26 +93,26 @@ function Detail({ entry }: { entry: CaseloadEntry }) {
       {!next ? "Mark reviewed" : isReviewed ? "Next student" : "Reviewed, next student"}
     </button>
   ) : (
-    <p className="py-2.5 text-muted">Everyone in this list is reviewed.</p>
+    <p className="text-muted">Everyone in this list is reviewed.</p>
   );
 
   return (
-    <main className="flex flex-col rounded-panel bg-white lg:h-full lg:overflow-hidden">
-      <div className="min-h-0 flex-1 px-4 pt-3 pb-7 md:px-9 lg:overflow-y-auto lg:pt-8 lg:pb-10">
-        <div className="flex max-w-[920px] flex-col gap-8">
-          <header className="flex flex-wrap items-center gap-4">
-            <Link href="/review" className={`${buttonStyles.quiet} w-full justify-start lg:hidden`}>Back to list</Link>
-            <Avatar name={student.name} large />
-            <div className="min-w-0 flex-1">
-              <h2 className="text-4xl leading-[1.1] font-medium tracking-[-0.03em] max-md:text-[32px]">{student.name}</h2>
-              <p className="mt-1.5 text-muted">
-                {STAGE_LABELS[student.stage]}, {degree} {reapplicant ? "re-applicant" : "first-time applicant"} for {cycle}{student.pronouns && ` (${student.pronouns})`}
-              </p>
-            </div>
-            <div className="max-lg:hidden">{reviewButton}</div>
-          </header>
+    <main className="flex flex-col rounded-card bg-card lg:h-full lg:overflow-hidden">
+      {/* Stays put on wide screens, so finishing a review never needs scrolling back. */}
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 pt-3 pb-4 md:px-8 lg:h-23 lg:flex-none lg:flex-nowrap lg:border-b lg:border-line lg:py-0">
+        <Link href="/review" className={`${buttonStyles.quiet} w-full justify-start lg:hidden`}>Back to list</Link>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-title font-medium">{student.name}</h2>
+          <p className="text-muted lg:truncate">
+            {STAGE_LABELS[student.stage]}, {degree} {reapplicant ? "re-applicant" : "first-time applicant"} for {cycle}{student.pronouns && ` (${student.pronouns})`}
+          </p>
+        </div>
+        <div className="max-lg:hidden">{reviewButton}</div>
+      </header>
 
-          <section className="rounded-[22px] bg-inset p-5 max-md:p-4">
+      <div className="min-h-0 flex-1 px-5 pb-10 md:px-8 lg:overflow-y-auto lg:pt-6">
+        <div className="@container flex max-w-[960px] flex-col gap-10">
+          <section>
             <ActionList
               entry={entry}
               headingRef={actionHeading}
@@ -123,8 +122,8 @@ function Detail({ entry }: { entry: CaseloadEntry }) {
             />
           </section>
 
-          <div className="grid items-start gap-x-12 gap-y-8 xl:grid-cols-[3fr_2fr]">
-            <div className="flex flex-col gap-8">
+          <div className="grid items-start gap-x-14 gap-y-10 @2xl:grid-cols-[3fr_2fr]">
+            <div className="flex flex-col gap-10">
               <TaskList student={student} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
               <DateList student={student} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
               <SessionLog student={student} now={now} onOpenForm={setForm} />
@@ -137,14 +136,14 @@ function Detail({ entry }: { entry: CaseloadEntry }) {
                 onEditDetails={() => setForm("details")}
                 onEditField={(field) => setForm({ type: "value", field })}
               />
-              <button type="button" className={`${buttonStyles.quiet} mt-4 text-[#b3300a]`} onClick={() => setForm("delete")}>
+              <button type="button" className={`${buttonStyles.quietDanger} mt-4`} onClick={() => setForm("delete")}>
                 Delete student
               </button>
             </div>
           </div>
         </div>
       </div>
-      <div className="sticky bottom-0 rounded-b-panel border-t border-line bg-white px-4 py-3 lg:hidden">{reviewButton}</div>
+      <div className="sticky bottom-0 rounded-b-card border-t border-line bg-card px-5 py-3 lg:hidden">{reviewButton}</div>
 
       {form === "details" && (
         <StudentForm

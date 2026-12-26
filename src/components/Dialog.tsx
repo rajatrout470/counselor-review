@@ -28,9 +28,9 @@ export function Dialog({ title, onClose, children }: Props) {
         event.preventDefault();
         onClose();
       }}
-      className="m-auto max-h-[calc(100dvh-24px)] w-[min(560px,calc(100vw-24px))] overflow-y-auto rounded-panel bg-white p-7 text-ink backdrop:bg-ink/45 max-md:p-5"
+      className="m-auto max-h-[calc(100dvh-24px)] w-[min(520px,calc(100vw-24px))] overflow-y-auto rounded-card bg-card p-7 max-md:p-5 text-ink backdrop:bg-[#171a18]/50 max-md:p-5"
     >
-      <h2 id={titleId} className="mb-4 text-2xl font-medium tracking-[-0.02em]">{title}</h2>
+      <h2 id={titleId} className="mb-4 text-title font-medium">{title}</h2>
       {children}
     </dialog>
   );

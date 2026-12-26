@@ -2,7 +2,7 @@
 
 import type { Stage, StudentDetails, TargetDegree } from "@/data/types";
 import { STAGE_LABELS } from "@/logic/caseload";
-import { fieldStyle } from "./buttonStyles";
+import { checkboxStyle, fieldStyle, selectStyle } from "./buttonStyles";
 import { DialogForm, Field } from "./DialogForm";
 
 const DEGREES: TargetDegree[] = ["MD", "DO", "MD/PhD"];
@@ -46,20 +46,20 @@ export function StudentForm({ details, onSave, onClose }: Props) {
         <Field label="Name"><input name="name" autoComplete="off" required maxLength={100} defaultValue={details?.name} className={fieldStyle} /></Field>
         <Field label="Pronouns (optional)"><input name="pronouns" autoComplete="off" maxLength={40} defaultValue={details?.pronouns} className={fieldStyle} /></Field>
         <Field label="Stage">
-          <select name="stage" defaultValue={details?.stage} className={fieldStyle}>
+          <select name="stage" defaultValue={details?.stage} className={selectStyle}>
             {Object.entries(STAGE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </Field>
         <Field label="Applying for">
-          <select name="degree" defaultValue={details?.degree} className={fieldStyle}>
+          <select name="degree" defaultValue={details?.degree} className={selectStyle}>
             {DEGREES.map((degree) => <option key={degree}>{degree}</option>)}
           </select>
         </Field>
         <Field label="Application year">
           <input name="cycle" type="number" inputMode="numeric" defaultValue={details?.cycle ?? new Date().getFullYear() + 1} className={fieldStyle} />
         </Field>
-        <label className="flex min-h-11 cursor-pointer items-center gap-3 self-end">
-          <input name="reapplicant" type="checkbox" defaultChecked={details?.reapplicant} className="size-[22px] accent-ink" />
+        <label className="flex min-h-9 cursor-pointer items-center gap-2.5 self-end pointer-coarse:min-h-11">
+          <input name="reapplicant" type="checkbox" defaultChecked={details?.reapplicant} className={checkboxStyle} />
           Has applied before
         </label>
       </div>

@@ -8,8 +8,8 @@ import { Logo } from "@/components/Logo";
 import { callApi, errorMessage } from "@/store/api";
 
 const TEXT = {
-  login: { title: "Sign in", button: "Sign in", busy: "Signing in…", question: "New here?", link: "Create an account", href: "/signup" },
-  signup: { title: "Create your account", button: "Create account", busy: "Creating…", question: "Already have an account?", link: "Sign in", href: "/login" },
+  login: { title: "Sign in", intro: "See which of your students need you this week.", button: "Sign in", busy: "Signing in…", question: "New here?", link: "Create an account", href: "/signup" },
+  signup: { title: "Create your account", intro: "You start with 35 fictional students.", button: "Create account", busy: "Creating…", question: "Already have an account?", link: "Sign in", href: "/login" },
 };
 
 /** Where the visitor was heading. Ignores addresses on other websites. */
@@ -42,50 +42,39 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   }
 
   return (
-    <main className="grid flex-1 gap-5 p-4 md:p-7 lg:grid-cols-2">
-      <section className="flex flex-col justify-between gap-10 rounded-panel bg-forest p-10 text-white max-lg:hidden">
-        <p className="flex items-center gap-2.5 text-xl font-semibold tracking-[-0.02em]"><Logo /> Caseload</p>
-        <div>
-          <p className="max-w-lg text-[46px] leading-[1.1] font-medium tracking-[-0.035em]">See which students need you first.</p>
-          <p className="mt-4 max-w-md text-[17px] text-[#cfe3d9]">Interviews, deadlines and overdue work for your whole caseload, ranked every week.</p>
+    <main className="mx-auto my-auto w-[calc(100%-24px)] max-w-[420px] rounded-card bg-card p-9 max-md:p-6">
+      <Logo />
+      <h1 className="mt-8 text-title font-medium">{text.title}</h1>
+      <p className="mt-1 mb-6 text-muted">{text.intro}</p>
+      <form method="post" onSubmit={submit} noValidate className="flex flex-col gap-4">
+        {mode === "signup" && (
+          <Field label="Your name"><input name="name" autoComplete="name" maxLength={100} className={fieldStyle} /></Field>
+        )}
+        <Field label="Email"><input name="email" type="email" autoComplete="email" className={fieldStyle} /></Field>
+        <div className="relative">
+          <Field label={mode === "signup" ? "Password, at least 8 characters" : "Password"}>
+            <input
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              className={`${fieldStyle} pr-18`}
+            />
+          </Field>
+          <button
+            type="button"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-1 bottom-0 pointer-coarse:min-h-11 min-h-9 cursor-pointer rounded-full px-3 text-meta text-muted hover:text-ink"
+          >
+            {showPassword ? "Hide" : "Show"}
+          </button>
         </div>
-      </section>
-
-      <section className="flex items-center justify-center rounded-panel bg-white px-5 py-10">
-        <div className="w-full max-w-sm">
-          <p className="mb-8 flex items-center gap-2.5 text-xl font-semibold tracking-[-0.02em] lg:hidden"><Logo /> Caseload</p>
-          <h1 className="mb-6 text-4xl font-medium tracking-[-0.03em]">{text.title}</h1>
-          <form method="post" onSubmit={submit} noValidate className="flex flex-col gap-4">
-            {mode === "signup" && (
-              <Field label="Your name"><input name="name" autoComplete="name" maxLength={100} className={fieldStyle} /></Field>
-            )}
-            <Field label="Email"><input name="email" type="email" autoComplete="email" className={fieldStyle} /></Field>
-            <div className="relative">
-              <Field label={mode === "signup" ? "Password, at least 8 characters" : "Password"}>
-                <input
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                  className={`${fieldStyle} pr-18`}
-                />
-              </Field>
-              <button
-                type="button"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-1 bottom-0 min-h-11 cursor-pointer rounded-[14px] px-3 text-[15px] text-muted hover:text-ink"
-              >
-                {showPassword ? "Hide" : "Show"}
-              </button>
-            </div>
-            <p role="alert" className="font-medium text-[#b3300a] empty:hidden">{error}</p>
-            <button type="submit" disabled={isBusy} className={`${buttonStyles.primary} mt-1`}>{isBusy ? text.busy : text.button}</button>
-          </form>
-          <p className="mt-6 text-muted">
-            {text.question} <Link href={text.href} className={`${buttonStyles.quiet} text-ink`}>{text.link}</Link>
-          </p>
-        </div>
-      </section>
+        <p role="alert" className="font-medium text-danger empty:hidden">{error}</p>
+        <button type="submit" disabled={isBusy} className={`${buttonStyles.primary} mt-1`}>{isBusy ? text.busy : text.button}</button>
+      </form>
+      <p className="mt-6 text-muted">
+        {text.question} <Link href={text.href} className={buttonStyles.quiet}>{text.link}</Link>
+      </p>
     </main>
   );
 }

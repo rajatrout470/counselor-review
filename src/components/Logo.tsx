@@ -1,8 +1,11 @@
 export function Logo() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 32 32" className="size-9 flex-none">
-      <rect width="32" height="32" rx="10" className="fill-forest" />
-      <path d="M9 16.5l5 5 9-11" fill="none" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" className="stroke-lime" />
-    </svg>
+    <span className="inline-flex items-center gap-2 text-heading font-medium">
+      <svg aria-hidden="true" viewBox="0 0 32 32" className="size-6 flex-none">
+        <circle cx="16" cy="16" r="16" className="fill-brand" />
+        <path d="M9.5 16.5l4.5 4.5 8.5-10" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      Caseload
+    </span>
   );
 }

@@ -1,16 +1,26 @@
-const BASE =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center font-medium transition-colors disabled:cursor-default disabled:opacity-55";
+// 40px tall with a mouse, 44px where people use a finger.
+const HEIGHT = "min-h-10 pointer-coarse:min-h-11";
+const BASE = `inline-flex ${HEIGHT} cursor-pointer items-center justify-center rounded-full font-medium whitespace-nowrap disabled:cursor-default disabled:opacity-55`;
+const TEXT = `${BASE} underline-offset-4 hover:underline`;
 
 /** Shared by buttons and links that look like buttons. */
 export const buttonStyles = {
-  /** The one main action on a screen. */
-  primary: `${BASE} rounded-full bg-lime px-5.5 enabled:hover:bg-[#a5e03f] [a&]:hover:bg-[#a5e03f]`,
-  /** Fixes something for a student. */
-  dark: `${BASE} rounded-full bg-ink px-4.5 text-white hover:bg-soft`,
-  light: `${BASE} rounded-full bg-white px-4.5 hover:bg-inset`,
-  danger: `${BASE} rounded-full bg-[#b3300a] px-5.5 text-white hover:bg-[#962808]`,
-  quiet: `${BASE} underline decoration-[#9aa19d] underline-offset-4 hover:decoration-ink`,
+  /** What the counselor came to do. One per screen. */
+  primary: `${BASE} bg-action px-5 text-on-action hover:bg-action-hover`,
+  secondary: `${BASE} border border-field px-4.5 hover:bg-hover`,
+  /** The main action where it sits on green. */
+  onGreen: `${BASE} bg-white px-5 text-[#171a18] hover:bg-[#eef1ec]`,
+  danger: `${BASE} bg-[#b93620] px-5 text-white hover:bg-[#9c2b18]`,
+  /** Adds to or edits the section it sits in. */
+  quiet: `${TEXT} text-link`,
+  quietDanger: `${TEXT} text-danger`,
 };
 
-export const fieldStyle =
-  "block min-h-11 w-full min-w-0 rounded-[14px] border border-[#858c88] bg-white px-3.5 text-base placeholder:text-muted";
+// Phones zoom in on inputs with text smaller than 16px.
+export const fieldStyle = `block ${HEIGHT} w-full min-w-0 rounded-field border border-field bg-card px-3.5 text-body text-ink placeholder:text-muted pointer-coarse:text-base`;
+
+export const selectStyle = `${fieldStyle} select-arrow cursor-pointer`;
+
+export const checkboxStyle = "check-circle size-5 flex-none cursor-pointer pointer-coarse:size-6";
+
+export const cardStyle = "rounded-card bg-card p-6 max-md:p-5";

@@ -44,6 +44,12 @@ export function useCaseload(now: Date) {
   return { status, error, account, caseload, reviewed, retry: () => void load(today) };
 }
 
+/** For the page frame. The screen inside it does the loading. */
+export function useStudents() {
+  const { status, students, reviewed } = useSyncExternalStore(subscribe, getState, getState);
+  return { students, reviewed, isReady: status === "ready" };
+}
+
 /** The signed-in counselor, once a screen has loaded. */
 export function useAccount() {
   return useSyncExternalStore(subscribe, getState, getState).account;
