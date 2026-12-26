@@ -14,11 +14,14 @@ interface Row {
   previous_record: Student | null;
 }
 
+/** Records saved before the app had essays and activities don't include them. */
+const NO_APPLICATION = { essays: [], activities: [] };
+
 /** Real days may have passed since the record was saved, so move its dates along. */
 function toStudent({ record, saved_on, version }: Row, today: Date): SavedStudent {
   const student =
     saved_on === null ? avoidWeekends(record, today) : shiftDays(record, -daysBetween(saved_on, today));
-  return { ...student, version };
+  return { ...NO_APPLICATION, ...student, version };
 }
 
 /** With a lock, other changes to this student wait until the transaction ends. */

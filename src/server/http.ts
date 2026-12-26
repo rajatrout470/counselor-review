@@ -76,6 +76,11 @@ export class Body {
     return new Body(json as Record<string, unknown>);
   }
 
+  /** False for null as well as missing. */
+  has(key: string): boolean {
+    return (this.fields[key] ?? null) !== null;
+  }
+
   /** Empty if it is missing. */
   optionalText(key: string, label: string, maxLength = 200): string {
     const value = this.fields[key] ?? "";

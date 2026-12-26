@@ -13,6 +13,11 @@ const recordRoute = await import("@/app/api/students/[id]/record/route");
 const sessionsRoute = await import("@/app/api/students/[id]/sessions/route");
 const tasksRoute = await import("@/app/api/students/[id]/tasks/route");
 const taskRoute = await import("@/app/api/students/[id]/tasks/[itemId]/route");
+const essaysRoute = await import("@/app/api/students/[id]/essays/route");
+const essayRoute = await import("@/app/api/students/[id]/essays/[itemId]/route");
+const activitiesRoute = await import("@/app/api/students/[id]/activities/route");
+const activityRoute = await import("@/app/api/students/[id]/activities/[itemId]/route");
+const fromRecordRoute = await import("@/app/api/students/[id]/activities/from-record/route");
 const reviewsRoute = await import("@/app/api/reviews/route");
 const resetRoute = await import("@/app/api/reset/route");
 const signupRoute = await import("@/app/api/signup/route");
@@ -129,6 +134,45 @@ describe("student API", () => {
   it("returns 404 for an unknown student or task", async () => {
     expect((await call(studentRoute.GET, { id: "nobody" })).status).toBe(404);
     expect((await call(taskRoute.PATCH, { ...maya, itemId: "nope" }, { done: true })).status).toBe(404);
+  });
+
+  it("adds, edits, deletes and restores an essay", async () => {
+    const draft = { title: "Personal statement", limit: 5300, status: "review", text: "x".repeat(6000), feedback: "" };
+    const added = await call(essaysRoute.POST, maya, draft);
+    expect(added).toMatchObject({ status: 201, data: { essays: [draft] } }); // Too long is fine while drafting.
+    const params = { ...maya, itemId: (added.data as SavedStudent).essays[0].id };
+    const edited = await call(essayRoute.PUT, params, { ...draft, status: "final", feedback: "Good" });
+    expect(edited.data.essays).toMatchObject([{ id: params.itemId, status: "final", feedback: "Good" }]);
+    const removed = await call(essayRoute.DELETE, params);
+    expect(removed.data.essays).toEqual([]);
+    const restored = await call(undoRoute.POST, maya, { version: removed.data.version });
+    expect(restored.data.essays).toEqual(edited.data.essays);
+
+    const bad = [
+      await call(essaysRoute.POST, maya, { ...draft, title: "" }),
+      await call(essaysRoute.POST, maya, { ...draft, status: "perfect" }),
+      await call(essaysRoute.POST, maya, { ...draft, limit: 0 }),
+      await call(essaysRoute.POST, maya, { ...draft, text: "x".repeat(30_001) }),
+    ];
+    expect(bad.map((r) => r.status)).toEqual([400, 400, 400, 400]);
+    expect((await call(essayRoute.PUT, { ...maya, itemId: "nope" }, draft)).status).toBe(404);
+  });
+
+  it("starts an activities list from the record once, then edits it", async () => {
+    const started = await call(fromRecordRoute.POST, maya, {});
+    expect(started.status).toBe(201);
+    const [first, ...rest] = (started.data as SavedStudent).activities;
+    expect((await call(fromRecordRoute.POST, maya, {})).status).toBe(409);
+    const params = { ...maya, itemId: first.id };
+    const edited = await call(activityRoute.PUT, params, { ...first, hours: null, description: "Text" });
+    expect(edited.data.activities).toEqual([{ ...first, hours: null, description: "Text" }, ...rest]);
+    expect((await call(activityRoute.DELETE, params)).data.activities).toEqual(rest);
+    expect((await call(activitiesRoute.POST, maya, { ...first, type: "Napping" })).status).toBe(400);
+  });
+
+  it("reads records saved before there were essays", async () => {
+    await db.query("UPDATE students SET record = record - 'essays' - 'activities' WHERE id = 'owen-brandt'");
+    expect((await call(studentRoute.GET, { id: "owen-brandt" })).data).toMatchObject({ essays: [], activities: [] });
   });
 
   it("adds, edits and deletes a student", async () => {

@@ -1,3 +1,4 @@
+import { applications } from "./applications";
 import type { Activity, Day, Recorded, Student } from "./types";
 
 // Every student here is fictional. Some records are messy on purpose: values
@@ -16,7 +17,7 @@ function hours(amount: number | string, detail: string): Activity {
   return { hours: String(amount), detail };
 }
 
-export const students: Student[] = [
+const records: Omit<Student, "essays" | "activities">[] = [
   // MCAT prep
   {
     id: "grace-lindqvist", name: "Grace Lindqvist", pronouns: "she/her", stage: "mcat-prep", intakeDay: SUMMER_INTAKE,
@@ -471,3 +472,8 @@ export const students: Student[] = [
     log: [{ day: -10, kind: "session", text: "Accepted at Tufts, on the Maine Track. Happy with it." }],
   },
 ];
+
+export const students: Student[] = records.map((record) => ({
+  ...record,
+  ...(applications[record.id] ?? { essays: [], activities: [] }),
+}));
