@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { buttonStyles } from "@/components/buttonStyles";
 import { DialogForm } from "@/components/DialogForm";
+import { Icon } from "@/components/Icon";
 import { StudentForm } from "@/components/StudentForm";
 import type { SavedStudent } from "@/data/types";
 import { GROUP_LABELS, STAGE_LABELS, type CaseloadEntry } from "@/logic/caseload";
@@ -46,6 +47,7 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
   const [form, setForm] = useState<OpenForm | "details" | "delete" | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const actionHeading = useRef<HTMLHeadingElement>(null);
+  const nameHeading = useRef<HTMLHeadingElement>(null);
 
   const isReviewed = reviewed.has(student.id);
   const next = findNext(visible, student.id, reviewed);
@@ -99,12 +101,23 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
     if (next) router.push(`/review/${next.student.id}`);
   }
 
-  const reviewButton = next || !isReviewed ? (
-    <button type="button" className={`${buttonStyles.primary} max-lg:w-full`} onClick={finishReview}>
-      {!next ? "Mark reviewed" : isReviewed ? "Next student" : "Mark reviewed, next student"}
-    </button>
-  ) : (
-    <p className="text-muted">Everyone in this list is reviewed.</p>
+  function unreview() {
+    setReviewed([student.id], false);
+    showToast({ message: `${student.name} marked as not reviewed.`, undo: () => setReviewed([student.id], true) });
+    // This button is about to go, so give keyboard focus somewhere to land.
+    nameHeading.current?.focus();
+  }
+
+  const reviewButtons = (
+    <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-1 max-lg:justify-between">
+      {isReviewed && !next && <p className="text-muted">Everyone in this list is reviewed.</p>}
+      {isReviewed && <button type="button" className={buttonStyles.quiet} onClick={unreview}>Mark as not reviewed</button>}
+      {(next || !isReviewed) && (
+        <button type="button" className={`${buttonStyles.primary} max-lg:flex-1`} onClick={finishReview}>
+          {!next ? "Mark reviewed" : isReviewed ? "Next student" : "Mark reviewed, next student"}
+        </button>
+      )}
+    </div>
   );
 
   return (
@@ -113,12 +126,15 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 pt-3 pb-4 md:px-8 lg:h-23 lg:flex-none lg:flex-nowrap lg:py-0">
         <Link href="/review" className={`${buttonStyles.quiet} w-full justify-start lg:hidden`}>Back to list</Link>
         <div className="min-w-0 flex-1">
-          <h2 className="text-title font-medium">{student.name}</h2>
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <h2 ref={nameHeading} tabIndex={-1} className="text-title font-medium outline-none">{student.name}</h2>
+            {isReviewed && <p className="flex items-center gap-1 text-meta font-medium text-link"><Icon name="check" />Reviewed this week</p>}
+          </div>
           <p className="text-muted lg:truncate">
             {STAGE_LABELS[student.stage]}, {degree} {reapplicant ? "re-applicant" : "first-time applicant"} for {cycle}{student.pronouns && ` (${student.pronouns})`}
           </p>
         </div>
-        <div className="max-lg:hidden">{reviewButton}</div>
+        <div className="max-lg:hidden">{reviewButtons}</div>
       </header>
 
       <nav aria-label={student.name} className="mb-6 flex flex-none gap-6 border-b border-line px-5 md:px-8 lg:mb-0">
@@ -163,7 +179,7 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
           </Columns>
         )}
       </div>
-      <div className="sticky bottom-0 rounded-b-card border-t border-line bg-card px-5 py-3 lg:hidden">{reviewButton}</div>
+      <div className="sticky bottom-0 rounded-b-card border-t border-line bg-card px-5 py-3 lg:hidden">{reviewButtons}</div>
 
       {form === "details" && (
         <StudentForm

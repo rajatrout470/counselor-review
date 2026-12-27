@@ -39,7 +39,7 @@ Each student gets points for these reasons ([src/logic/priority.ts](src/logic/pr
 - **Messy records are flagged, not guessed at.** If two MCAT scores disagree, the counselor picks the right one.
 - **Every screen says what to do.** Each group explains itself in one line, every problem has its button beside it, and labels name the result: "3 things left before Owen can submit".
 - **What to do, then what to know.** Both student tabs open with one tinted panel holding what needs doing. Dates, tasks and notes follow, and background on the student sits to the side.
-- **Nothing is hard to take back.** Every change to a student can be undone from the message that confirms it, except deleting the student.
+- **Nothing is hard to take back.** Every change to a student can be undone from the message that confirms it, except deleting the student. A review can be taken back from the same message, the student's page or the Overview.
 - **Applications stay out of the weekly ranking.** They need longer than a quick review, so they have their own tab. "Ask" turns a gap into a task, and tasks do count.
 
 ### Application limits
