@@ -9,8 +9,8 @@ const STAGES = Object.keys(STAGE_LABELS) as Stage[];
 export function StageList({ caseload }: { caseload: CaseloadEntry[] }) {
   return (
     <section className={cardStyle}>
-      <h2 className="text-heading font-medium">Flagged by stage</h2>
-      <p className="mb-3 text-meta text-muted">Needs attention now or a check-in this week</p>
+      <h2 className="text-heading font-medium">Who needs help, by stage</h2>
+      <p className="mb-3 text-meta text-muted">Students to act on, out of everyone at that stage</p>
       <ul className="-mx-2">
         {STAGES.map((stage) => {
           const inStage = caseload.filter((e) => e.student.stage === stage);
