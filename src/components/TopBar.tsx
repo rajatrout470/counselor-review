@@ -38,7 +38,7 @@ export function TopBar() {
                 key={href}
                 href={href}
                 aria-current={isCurrent ? "page" : undefined}
-                className={`flex h-full items-center rounded-full px-5 max-md:px-3 ${isCurrent ? "bg-brand font-medium text-white" : "text-soft hover:bg-hover"}`}
+                className={`flex h-full items-center rounded-full px-5 max-md:px-2.5 ${isCurrent ? "bg-brand font-medium text-white" : "text-soft hover:bg-hover"}`}
               >
                 {label}
               </Link>

@@ -4,7 +4,8 @@
  * The design system. Components use these names and never raw values.
  *
  * Structure: one white card per job, on a flat sage-grey ground. Inside a card,
- * space and hairlines do the separating. Only menus, dialogs and messages float.
+ * space and hairlines do the separating, and one tinted panel holds what to do
+ * first. Only menus, dialogs and messages float.
  * Colour: green marks where you are and what you can act on. Red is late or
  * wrong. The three group colours only appear as status dots.
  */
@@ -56,10 +57,10 @@
   --text-heading: 19px;
   --text-heading--line-height: 26px;
   --text-heading--letter-spacing: -0.025em;
-  --text-body: 14.5px;
-  --text-body--line-height: 22px;
-  --text-meta: 13px;
-  --text-meta--line-height: 19px;
+  --text-body: 15px;
+  --text-body--line-height: 23px;
+  --text-meta: 13.5px;
+  --text-meta--line-height: 20px;
 
   /* Buttons and navigation are pills. Everything else uses one of these. */
   --radius-card: 20px;

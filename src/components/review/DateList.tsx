@@ -1,8 +1,10 @@
-import { buttonStyles, checkboxStyle } from "@/components/buttonStyles";
+import { checkboxStyle } from "@/components/buttonStyles";
 import type { Student } from "@/data/types";
-import { formatDay } from "@/logic/dates";
+import { describeDay, formatDay, formatTime } from "@/logic/dates";
 import { changes, type Change } from "@/store/api";
+import { AddMenu } from "./AddMenu";
 import type { OpenForm } from "./EditForm";
+import { DatedRow, emptyStyle, Section } from "./Layout";
 
 interface Props {
   student: Student;
@@ -12,54 +14,63 @@ interface Props {
   onOpenForm: (form: OpenForm) => void;
 }
 
-/** Dates set by schools and test makers, which can't be moved. */
+/** Interviews, sessions and deadlines together, in the order they happen. */
 export function DateList({ student, now, isSaving, onChange, onOpenForm }: Props) {
-  const interviews = student.interviews.filter((i) => i.day >= 0);
-  const deadlines = student.deadlines.filter((d) => !d.done || d.day >= 0);
+  const items = [
+    ...student.interviews.filter((i) => i.day >= 0).map((i, n) => ({ key: `interview-${n}`, day: i.day, title: `Interview, ${i.school}`, time: null, deadline: null })),
+    ...student.sessions.filter((s) => s.day >= 0).map((s, n) => ({ key: `session-${n}`, day: s.day, title: `Session with you, ${s.topic}`, time: s.time, deadline: null })),
+    ...student.deadlines.filter((d) => !d.done || d.day >= 0).map((d) => ({ key: d.id, day: d.day, title: d.title, time: null, deadline: d })),
+  ].sort((a, b) => a.day - b.day);
 
   return (
-    <section>
-      <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4">
-        <h3 className="text-heading font-medium">Key dates</h3>
-        <span className="flex gap-4">
-          <button type="button" className={buttonStyles.quiet} onClick={() => onOpenForm({ type: "deadline" })}>Add deadline</button>
-          <button type="button" className={buttonStyles.quiet} onClick={() => onOpenForm({ type: "interview" })}>Add interview</button>
-        </span>
-      </div>
-      {interviews.length + deadlines.length === 0 && <p className="border-t border-line py-3 text-muted">No interviews or deadlines coming up.</p>}
+    <Section
+      title="Coming up"
+      action={
+        <AddMenu
+          label="Add date"
+          items={[
+            { label: "Session with you", onSelect: () => onOpenForm({ type: "session" }) },
+            { label: "Interview", onSelect: () => onOpenForm({ type: "interview" }) },
+            { label: "Deadline", onSelect: () => onOpenForm({ type: "deadline" }) },
+          ]}
+        />
+      }
+    >
+      {items.length === 0 && <p className={emptyStyle}>No sessions, interviews or deadlines.</p>}
       <ul>
-        {interviews.map((interview, index) => (
-          <li key={index} className="flex min-h-10.5 pointer-coarse:min-h-12 items-center justify-between gap-3 border-t border-line py-2">
-            <span>Interview, {interview.school}</span>
-            <span className="text-meta whitespace-nowrap text-muted">{formatDay(interview.day, now)}</span>
-          </li>
-        ))}
-        {deadlines.map((deadline) => {
-          const isLate = !deadline.done && deadline.day < 0;
+        {items.map(({ key, day, title, time, deadline }) => {
+          const isLate = day < 0 && !deadline?.done;
           return (
-            <li key={deadline.id} className="border-t border-line">
-              <label className="flex min-h-10.5 pointer-coarse:min-h-12 cursor-pointer items-center gap-3 py-2">
-                <input
-                  type="checkbox"
-                  checked={deadline.done}
-                  disabled={isSaving}
-                  onChange={() =>
-                    onChange(
-                      `${deadline.title} ${deadline.done ? "reopened" : "marked done"}.`,
-                      changes.deadlineDone(deadline.id, !deadline.done),
-                    )
-                  }
-                  className={checkboxStyle}
-                />
-                <span className={`flex-1 ${deadline.done ? "text-muted" : ""}`}>{deadline.title}</span>
-                <span className={`text-meta whitespace-nowrap ${isLate ? "font-medium text-danger" : "text-muted"}`}>
-                  {deadline.done ? "Done" : `${isLate ? "Was due" : "Due"} ${formatDay(deadline.day, now)}`}
-                </span>
-              </label>
-            </li>
+            <DatedRow key={key} date={formatDay(day, now)} isLate={isLate}>
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className={`wrap-anywhere ${deadline?.done ? "text-muted" : "font-medium"}`}>{title}</p>
+                  <p className={`text-meta ${isLate ? "font-medium text-danger" : "text-muted"}`}>
+                    {deadline && "Deadline, "}{deadline ? describeDay(day).toLowerCase() : describeDay(day)}{time && `, ${formatTime(time)}`}
+                  </p>
+                </div>
+                {deadline && (
+                  <label className="-my-2 flex min-h-10 flex-none cursor-pointer items-center gap-2 pointer-coarse:min-h-11">
+                    <input
+                      type="checkbox"
+                      checked={deadline.done}
+                      disabled={isSaving}
+                      onChange={() =>
+                        onChange(
+                          `${title} ${deadline.done ? "reopened" : "marked done"}.`,
+                          changes.deadlineDone(deadline.id, !deadline.done),
+                        )
+                      }
+                      className={checkboxStyle}
+                    />
+                    Done<span className="sr-only">: {title}</span>
+                  </label>
+                )}
+              </div>
+            </DatedRow>
           );
         })}
       </ul>
-    </section>
+    </Section>
   );
 }

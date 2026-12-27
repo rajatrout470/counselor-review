@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import { DialogForm } from "@/components/DialogForm";
+import { HelpDialog } from "@/components/HowItWorks";
 import { callApi, errorMessage } from "@/store/api";
 import { resetDemo } from "@/store/caseloadStore";
 import { setTheme, useTheme } from "@/store/theme";
@@ -19,6 +20,7 @@ export function AccountMenu() {
   const account = useAccount();
   const isDark = useTheme() === "dark";
   const [isResetting, setIsResetting] = useState(false);
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
   const id = useId();
   if (!account) return <span className="size-12" />;
   const isGuest = account.email === null;
@@ -54,6 +56,7 @@ export function AccountMenu() {
             ? <p className="text-meta text-muted">Only you see your changes. This browser keeps them for 30 days.</p>
             : <p className="truncate text-meta text-muted">{account.email}</p>}
         </div>
+        <button type="button" popoverTarget={id} popoverTargetAction="hide" className={item} onClick={() => setIsHelpOpen(true)}>How it works</button>
         <button type="button" role="switch" aria-checked={isDark} className={item} onClick={() => setTheme(isDark ? "light" : "dark")}>
           Dark mode <span aria-hidden="true" className="text-muted">{isDark ? "On" : "Off"}</span>
         </button>
@@ -67,6 +70,7 @@ export function AccountMenu() {
           <button type="button" className={item} onClick={signOut}>Sign out</button>
         )}
       </div>
+      {isHelpOpen && <HelpDialog onClose={() => setIsHelpOpen(false)} />}
       {isResetting && (
         <DialogForm
           title="Reset demo data?"

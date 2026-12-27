@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { buttonStyles } from "@/components/buttonStyles";
 import { DialogForm } from "@/components/DialogForm";
+import { Icon } from "@/components/Icon";
 import { StudentForm } from "@/components/StudentForm";
 import type { SavedStudent } from "@/data/types";
 import { GROUP_LABELS, STAGE_LABELS, type CaseloadEntry } from "@/logic/caseload";
@@ -17,7 +18,8 @@ import { ActionList } from "./ActionList";
 import { ApplicationView } from "./ApplicationView";
 import { DateList } from "./DateList";
 import { EditForm, type OpenForm } from "./EditForm";
-import { RecordPanel } from "./RecordPanel";
+import { Columns } from "./Layout";
+import { Quotes, RecordPanel } from "./RecordPanel";
 import { useReview } from "./ReviewContext";
 import { SessionLog } from "./SessionLog";
 import { TaskList } from "./TaskList";
@@ -45,6 +47,7 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
   const [form, setForm] = useState<OpenForm | "details" | "delete" | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const actionHeading = useRef<HTMLHeadingElement>(null);
+  const nameHeading = useRef<HTMLHeadingElement>(null);
 
   const isReviewed = reviewed.has(student.id);
   const next = findNext(visible, student.id, reviewed);
@@ -53,7 +56,7 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
   const drafts = student.essays.filter((e) => e.status === "review").length;
   const tabs = [
     { key: "week", label: "This week", href: `/review/${student.id}` },
-    { key: "application", label: drafts ? `Application, ${drafts} to read` : "Application", href: `/review/${student.id}/application` },
+    { key: "application", label: drafts ? `Application, ${drafts} ${drafts === 1 ? "draft" : "drafts"} to read` : "Application", href: `/review/${student.id}/application` },
   ];
 
   async function undo(changed: SavedStudent) {
@@ -98,12 +101,23 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
     if (next) router.push(`/review/${next.student.id}`);
   }
 
-  const reviewButton = next || !isReviewed ? (
-    <button type="button" className={`${buttonStyles.primary} max-lg:w-full`} onClick={finishReview}>
-      {!next ? "Mark reviewed" : isReviewed ? "Next student" : "Reviewed, next student"}
-    </button>
-  ) : (
-    <p className="text-muted">Everyone in this list is reviewed.</p>
+  function unreview() {
+    setReviewed([student.id], false);
+    showToast({ message: `${student.name} marked as not reviewed.`, undo: () => setReviewed([student.id], true) });
+    // This button is about to go, so give keyboard focus somewhere to land.
+    nameHeading.current?.focus();
+  }
+
+  const reviewButtons = (
+    <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-1 max-lg:justify-between">
+      {isReviewed && !next && <p className="text-muted">Everyone in this list is reviewed.</p>}
+      {isReviewed && <button type="button" className={buttonStyles.quiet} onClick={unreview}>Mark as not reviewed</button>}
+      {(next || !isReviewed) && (
+        <button type="button" className={`${buttonStyles.primary} max-lg:flex-1`} onClick={finishReview}>
+          {!next ? "Mark reviewed" : isReviewed ? "Next student" : "Mark reviewed, next student"}
+        </button>
+      )}
+    </div>
   );
 
   return (
@@ -112,12 +126,15 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 pt-3 pb-4 md:px-8 lg:h-23 lg:flex-none lg:flex-nowrap lg:py-0">
         <Link href="/review" className={`${buttonStyles.quiet} w-full justify-start lg:hidden`}>Back to list</Link>
         <div className="min-w-0 flex-1">
-          <h2 className="text-title font-medium">{student.name}</h2>
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <h2 ref={nameHeading} tabIndex={-1} className="text-title font-medium outline-none">{student.name}</h2>
+            {isReviewed && <p className="flex items-center gap-1 text-meta font-medium text-link"><Icon name="check" />Reviewed this week</p>}
+          </div>
           <p className="text-muted lg:truncate">
             {STAGE_LABELS[student.stage]}, {degree} {reapplicant ? "re-applicant" : "first-time applicant"} for {cycle}{student.pronouns && ` (${student.pronouns})`}
           </p>
         </div>
-        <div className="max-lg:hidden">{reviewButton}</div>
+        <div className="max-lg:hidden">{reviewButtons}</div>
       </header>
 
       <nav aria-label={student.name} className="mb-6 flex flex-none gap-6 border-b border-line px-5 md:px-8 lg:mb-0">
@@ -138,40 +155,31 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
         {view === "application" ? (
           <ApplicationView entry={entry} isSaving={isSaving} onSave={save} onSaveNow={saveNow} onOpenForm={setForm} />
         ) : (
-        <div className="@container flex max-w-[960px] flex-col gap-10">
-          <section>
-            <ActionList
-              entry={entry}
-              headingRef={actionHeading}
-              isSaving={isSaving}
-              onChange={saveNow}
-              onOpenForm={setForm}
-            />
-          </section>
-
-          <div className="grid items-start gap-x-14 gap-y-10 @2xl:grid-cols-[3fr_2fr]">
-            <div className="flex flex-col gap-10">
-              <TaskList student={student} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
-              <DateList student={student} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
-              <SessionLog student={student} now={now} onOpenForm={setForm} />
-            </div>
-            <div>
-              <RecordPanel
-                student={student}
-                issues={entry.issues}
-                now={now}
-                onEditDetails={() => setForm("details")}
-                onEditField={(field) => setForm({ type: "value", field })}
-              />
-              <button type="button" className={`${buttonStyles.quietDanger} mt-4`} onClick={() => setForm("delete")}>
-                Delete student
-              </button>
-            </div>
-          </div>
-        </div>
+          <Columns
+            aside={
+              <>
+                <Quotes student={student} />
+                <RecordPanel
+                  student={student}
+                  issues={entry.issues}
+                  now={now}
+                  onEditDetails={() => setForm("details")}
+                  onEditField={(field) => setForm({ type: "value", field })}
+                />
+                <button type="button" className={`${buttonStyles.quietDanger} self-start`} onClick={() => setForm("delete")}>
+                  Delete student
+                </button>
+              </>
+            }
+          >
+            <ActionList entry={entry} headingRef={actionHeading} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
+            <DateList student={student} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
+            <TaskList student={student} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
+            <SessionLog student={student} now={now} onOpenForm={setForm} />
+          </Columns>
         )}
       </div>
-      <div className="sticky bottom-0 rounded-b-card border-t border-line bg-card px-5 py-3 lg:hidden">{reviewButton}</div>
+      <div className="sticky bottom-0 rounded-b-card border-t border-line bg-card px-5 py-3 lg:hidden">{reviewButtons}</div>
 
       {form === "details" && (
         <StudentForm

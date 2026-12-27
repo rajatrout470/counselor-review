@@ -6,6 +6,7 @@ import type { Stage } from "@/data/types";
 import { GROUP_LABELS, STAGE_LABELS } from "@/logic/caseload";
 import type { Group } from "@/logic/priority";
 import { setReviewed } from "@/store/caseloadStore";
+import { showToast } from "@/store/toast";
 import { useReview } from "./ReviewContext";
 
 interface Props {
@@ -18,6 +19,11 @@ interface Props {
 
 export function StudentPicker({ query, onQueryChange, stage, onStageChange, total }: Props) {
   const { current, visible, reviewed } = useReview();
+
+  function markAll(ids: string[]) {
+    setReviewed(ids, true);
+    showToast({ message: `${ids.length} ${ids.length === 1 ? "student" : "students"} reviewed.`, undo: () => setReviewed(ids, false) });
+  }
 
   return (
     <section aria-label="Students" className="flex flex-col overflow-hidden rounded-card bg-card lg:h-full">
@@ -76,7 +82,7 @@ export function StudentPicker({ query, onQueryChange, stage, onStageChange, tota
               <div className="flex min-h-9 items-center justify-between px-2.5 text-meta">
                 <h2 className="flex items-baseline gap-2 text-muted"><GroupDot group={group} />{GROUP_LABELS[group]}, {entries.length}</h2>
                 {group === "track" && toReview.length > 0 && (
-                  <button type="button" className={buttonStyles.quiet} onClick={() => setReviewed(toReview, true)}>
+                  <button type="button" className={buttonStyles.quiet} onClick={() => markAll(toReview)}>
                     Mark all reviewed
                   </button>
                 )}
