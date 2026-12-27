@@ -100,6 +100,8 @@ export interface CheckItem {
   isDone: boolean;
   /** What to ask the student for, if they can fix it. */
   request?: string;
+  /** What the counselor can do about it instead. */
+  next?: "read" | "record";
 }
 
 function checkRequiredEssay({ title }: { title: string }, essays: Essay[]): CheckItem {
@@ -108,7 +110,7 @@ function checkRequiredEssay({ title }: { title: string }, essays: Essay[]): Chec
   if (!essay || !essay.text) return { ...item, detail: "Not started", request: `${title} draft` };
   const problem = checkEssay(essay);
   if (problem) return { ...item, detail: problem, request: `${title}, shorter draft` };
-  if (essay.status === "review") return { ...item, detail: "A draft is waiting for you to read" };
+  if (essay.status === "review") return { ...item, detail: "A draft is waiting for you to read", next: "read" };
   if (essay.status === "drafting") return { ...item, detail: "Still being drafted", request: `${title}, next draft` };
   return { ...item, detail: `Final, ${number(essay.text.length)} characters`, isDone: true };
 }
@@ -141,6 +143,7 @@ export function checkApplication(student: Student, issues: DataIssue[]): CheckIt
     key: "academic",
     title: "GPA, MCAT and graduation date",
     detail: academic.length > 0 ? academic.map((i) => i.title).join(". ") : student.profile.mcatScores.length === 0 ? "Waiting for an MCAT score" : "On file",
+    ...(academic.length > 0 && { next: "record" as const }),
     isDone: academic.length === 0 && student.profile.mcatScores.length > 0,
   });
   return items;

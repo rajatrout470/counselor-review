@@ -17,7 +17,8 @@ import { ActionList } from "./ActionList";
 import { ApplicationView } from "./ApplicationView";
 import { DateList } from "./DateList";
 import { EditForm, type OpenForm } from "./EditForm";
-import { RecordPanel } from "./RecordPanel";
+import { Columns } from "./Layout";
+import { Quotes, RecordPanel } from "./RecordPanel";
 import { useReview } from "./ReviewContext";
 import { SessionLog } from "./SessionLog";
 import { TaskList } from "./TaskList";
@@ -53,7 +54,7 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
   const drafts = student.essays.filter((e) => e.status === "review").length;
   const tabs = [
     { key: "week", label: "This week", href: `/review/${student.id}` },
-    { key: "application", label: drafts ? `Application, ${drafts} to read` : "Application", href: `/review/${student.id}/application` },
+    { key: "application", label: drafts ? `Application, ${drafts} ${drafts === 1 ? "draft" : "drafts"} to read` : "Application", href: `/review/${student.id}/application` },
   ];
 
   async function undo(changed: SavedStudent) {
@@ -100,7 +101,7 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
 
   const reviewButton = next || !isReviewed ? (
     <button type="button" className={`${buttonStyles.primary} max-lg:w-full`} onClick={finishReview}>
-      {!next ? "Mark reviewed" : isReviewed ? "Next student" : "Reviewed, next student"}
+      {!next ? "Mark reviewed" : isReviewed ? "Next student" : "Mark reviewed, next student"}
     </button>
   ) : (
     <p className="text-muted">Everyone in this list is reviewed.</p>
@@ -138,37 +139,28 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
         {view === "application" ? (
           <ApplicationView entry={entry} isSaving={isSaving} onSave={save} onSaveNow={saveNow} onOpenForm={setForm} />
         ) : (
-        <div className="@container flex max-w-[960px] flex-col gap-10">
-          <section>
-            <ActionList
-              entry={entry}
-              headingRef={actionHeading}
-              isSaving={isSaving}
-              onChange={saveNow}
-              onOpenForm={setForm}
-            />
-          </section>
-
-          <div className="grid items-start gap-x-14 gap-y-10 @2xl:grid-cols-[3fr_2fr]">
-            <div className="flex flex-col gap-10">
-              <TaskList student={student} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
-              <DateList student={student} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
-              <SessionLog student={student} now={now} onOpenForm={setForm} />
-            </div>
-            <div>
-              <RecordPanel
-                student={student}
-                issues={entry.issues}
-                now={now}
-                onEditDetails={() => setForm("details")}
-                onEditField={(field) => setForm({ type: "value", field })}
-              />
-              <button type="button" className={`${buttonStyles.quietDanger} mt-4`} onClick={() => setForm("delete")}>
-                Delete student
-              </button>
-            </div>
-          </div>
-        </div>
+          <Columns
+            aside={
+              <>
+                <Quotes student={student} />
+                <RecordPanel
+                  student={student}
+                  issues={entry.issues}
+                  now={now}
+                  onEditDetails={() => setForm("details")}
+                  onEditField={(field) => setForm({ type: "value", field })}
+                />
+                <button type="button" className={`${buttonStyles.quietDanger} self-start`} onClick={() => setForm("delete")}>
+                  Delete student
+                </button>
+              </>
+            }
+          >
+            <ActionList entry={entry} headingRef={actionHeading} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
+            <DateList student={student} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
+            <TaskList student={student} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
+            <SessionLog student={student} now={now} onOpenForm={setForm} />
+          </Columns>
         )}
       </div>
       <div className="sticky bottom-0 rounded-b-card border-t border-line bg-card px-5 py-3 lg:hidden">{reviewButton}</div>

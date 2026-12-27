@@ -65,6 +65,14 @@ export function formatDay(day: Day, today: Date): string {
   return `${weekday} ${date.getDate()} ${month}`;
 }
 
+/** Such as "Tomorrow", "In 5 days" or "2 days ago". */
+export function describeDay(day: Day): string {
+  if (day === 0) return "Today";
+  if (day === 1) return "Tomorrow";
+  if (day === -1) return "Yesterday";
+  return day > 0 ? `In ${day} days` : `${-day} days ago`;
+}
+
 /** Turns "2027-05" into "May 2027". */
 export function formatMonth(yearAndMonth: string): string {
   const [year, month] = yearAndMonth.split("-").map(Number);

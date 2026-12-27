@@ -7,6 +7,7 @@ import { formatDay, formatMonth } from "@/logic/dates";
 import type { Reason } from "@/logic/priority";
 import { changes, type Change } from "@/store/api";
 import type { OpenForm } from "./EditForm";
+import { Panel, panelRowStyle } from "./Layout";
 import { useReview } from "./ReviewContext";
 
 interface Props {
@@ -58,7 +59,7 @@ export function ActionList({ entry, headingRef, isSaving, onChange, onOpenForm }
       }
       case "quiet": {
         const last = student.log.find((e) => e.kind !== "note");
-        return row(last ? `Last spoke ${formatDay(last.day, now)}` : "Nothing in the log", "Log check-in", () =>
+        return row(last ? `Last spoke ${formatDay(last.day, now)}` : "Nothing in the log", "Log a check-in", () =>
           onOpenForm({ type: "check-in" }),
         );
       }
@@ -107,30 +108,33 @@ export function ActionList({ entry, headingRef, isSaving, onChange, onOpenForm }
     return { key, title, detail, buttons: [{ label, onClick: () => onOpenForm({ type: "value", field }) }] };
   }
 
+  const firstName = student.name.split(" ")[0];
   const rows = [...priority.reasons.map(reasonRow).filter((r) => r !== null), ...issues.map(issueRow)];
 
   return (
-    <>
-      <h3 ref={headingRef} tabIndex={-1} className="mb-1.5 flex items-baseline gap-2 text-heading font-medium outline-none">
-        <GroupDot group={priority.group} />
-        {GROUP_LABELS[priority.group]}
-      </h3>
-      {rows.length === 0 && <p className="border-t border-line py-2.5 text-muted">Nothing needs action.</p>}
-      <ul>
-        {rows.map((row) => (
-          <li key={row.key} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line py-2.5">
-            <div className="min-w-0 flex-[1_1_220px]">
-              <p className="font-medium">{row.title}</p>
-              <p className="text-meta text-muted">{row.detail}</p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {row.buttons.map(({ label, onClick }) => (
-                <button key={label} type="button" disabled={isSaving} className={buttonStyles.secondary} onClick={onClick}>{label}</button>
-              ))}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </>
+    <Panel
+      label={<><GroupDot group={priority.group} />{GROUP_LABELS[priority.group]}</>}
+      title={rows.length === 0 ? `Nothing to do for ${firstName}` : `${rows.length} ${rows.length === 1 ? "thing" : "things"} to do for ${firstName}`}
+      hint={rows.length === 0 ? `You can mark ${firstName} reviewed.` : undefined}
+      titleRef={headingRef}
+    >
+      {rows.length > 0 && (
+        <ul>
+          {rows.map((row) => (
+            <li key={row.key} className={`${panelRowStyle} flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5`}>
+              <div className="min-w-0 flex-[1_1_220px]">
+                <p className="font-medium">{row.title}</p>
+                <p className="text-meta text-soft">{row.detail}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {row.buttons.map(({ label, onClick }) => (
+                  <button key={label} type="button" disabled={isSaving} className={`${buttonStyles.secondary} bg-card`} onClick={onClick}>{label}</button>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }

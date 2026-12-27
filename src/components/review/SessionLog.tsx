@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { buttonStyles } from "@/components/buttonStyles";
-import type { Student } from "@/data/types";
-import { formatDay, formatTime } from "@/logic/dates";
+import type { LogEntry, Student } from "@/data/types";
+import { formatDay } from "@/logic/dates";
 import type { OpenForm } from "./EditForm";
+import { DatedRow, emptyStyle, Section } from "./Layout";
 
 interface Props {
   student: Student;
@@ -9,35 +11,37 @@ interface Props {
   onOpenForm: (form: OpenForm) => void;
 }
 
+const KIND_LABELS: Record<LogEntry["kind"], string> = { session: "Session", "check-in": "Check-in", note: "Note" };
+
+/** Enough to remember where things stood. */
+const SHOWN = 3;
+
 export function SessionLog({ student, now, onOpenForm }: Props) {
-  const upcoming = student.sessions.filter((s) => s.day >= 0);
+  const [showsAll, setShowsAll] = useState(false);
+  const { log } = student;
+  const older = log.length - SHOWN;
 
   return (
-    <section>
-      <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4">
-        <h3 className="text-heading font-medium">Sessions and notes</h3>
-        <span className="flex gap-4">
-          <button type="button" className={buttonStyles.quiet} onClick={() => onOpenForm({ type: "session" })}>Schedule</button>
-          <button type="button" className={buttonStyles.quiet} onClick={() => onOpenForm({ type: "note" })}>Add note</button>
-        </span>
-      </div>
-      {upcoming.length + student.log.length === 0 && <p className="border-t border-line py-3 text-muted">Nothing here yet.</p>}
+    <Section
+      title="Past sessions and notes"
+      action={<button type="button" className={buttonStyles.quiet} onClick={() => onOpenForm({ type: "note" })}>Add note</button>}
+    >
+      {log.length === 0 && <p className={emptyStyle}>Nothing here yet.</p>}
       <ul>
-        {upcoming.map((session) => (
-          <li key={`${session.day}-${session.time}-${session.topic}`} className="border-t border-line py-3">
-            <p className="font-medium">Next: {formatDay(session.day, now)}, {formatTime(session.time)}</p>
-            <p className="text-soft">{session.topic}</p>
-          </li>
-        ))}
-        {student.log.map((entry, index) => (
-          <li key={student.log.length - index} className="border-t border-line py-3">
-            <p className="font-medium">
-              {entry.day === 0 ? "Today" : formatDay(entry.day, now)}, {entry.kind}
-            </p>
-            <p className="whitespace-pre-line text-soft">{entry.text}</p>
-          </li>
+        {(showsAll ? log : log.slice(0, SHOWN)).map((entry, index) => (
+          <DatedRow key={log.length - index} date={entry.day === 0 ? "Today" : formatDay(entry.day, now)}>
+            <div>
+              <p className="font-medium">{KIND_LABELS[entry.kind]}</p>
+              <p className="whitespace-pre-line text-soft wrap-anywhere">{entry.text}</p>
+            </div>
+          </DatedRow>
         ))}
       </ul>
-    </section>
+      {older > 0 && (
+        <button type="button" aria-expanded={showsAll} className={buttonStyles.quiet} onClick={() => setShowsAll(!showsAll)}>
+          {showsAll ? "Show fewer" : `Show ${older} older`}
+        </button>
+      )}
+    </Section>
   );
 }

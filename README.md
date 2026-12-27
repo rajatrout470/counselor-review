@@ -11,9 +11,11 @@ Every visitor gets their own copy of 35 fictional students, so change anything y
 A counselor has about 20 minutes a week for 30 to 40 students, so the app does the sorting:
 
 1. **Overview** says how many students need attention now, and why.
-2. **Review** goes through them in order. Each problem has a button that fixes it, and "Reviewed, next student" moves on.
+2. **Review** goes through them in order. Each problem has a button that fixes it, and "Mark reviewed, next student" moves on.
 3. **Application**, a tab beside each student, holds their essays and activities and shows what is left before they can submit.
 4. **Students** finds anyone by name, school or stage.
+
+First-time visitors see these steps on the Overview. They stay available under "How it works" in the account menu, with the application terms explained.
 
 ### Who comes first
 
@@ -35,6 +37,8 @@ Each student gets points for these reasons ([src/logic/priority.ts](src/logic/pr
 - **What can't be recovered comes first.** A missed interview is gone, while a late task can still be done.
 - **Reasons, not scores.** The counselor sees "Interview in 3 days, no prep session", never the number, so they can disagree with it.
 - **Messy records are flagged, not guessed at.** If two MCAT scores disagree, the counselor picks the right one.
+- **Every screen says what to do.** Each group explains itself in one line, every problem has its button beside it, and labels name the result: "3 things left before Owen can submit".
+- **What to do, then what to know.** Both student tabs open with one tinted panel holding what needs doing. Dates, tasks and notes follow, and background on the student sits to the side.
 - **Nothing is hard to take back.** Every change to a student can be undone from the message that confirms it, except deleting the student.
 - **Applications stay out of the weekly ranking.** They need longer than a quick review, so they have their own tab. "Ask" turns a gap into a task, and tasks do count.
 
