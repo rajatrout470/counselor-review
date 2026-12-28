@@ -27,7 +27,7 @@ export function StudentPicker({ query, onQueryChange, stage, onStageChange, tota
 
   return (
     <section aria-label="Students" className="flex flex-col overflow-hidden rounded-card bg-card lg:h-full">
-      <div className="border-b border-line px-5 pt-5 pb-4 lg:flex lg:h-23 lg:items-center lg:py-0">
+      <div className="border-b border-line px-5 pt-5 pb-4 lg:flex lg:h-20 lg:items-center lg:py-0">
         <div className="flex flex-1 items-center justify-between gap-3">
           <div>
             <h1 className="text-heading font-medium">Weekly review</h1>

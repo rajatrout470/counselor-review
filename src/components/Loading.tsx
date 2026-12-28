@@ -16,7 +16,7 @@ export function Loading({ layout = "page" }: { layout?: "page" | "review" }) {
     <div role="status" className="w-full flex-1 animate-pulse motion-reduce:animate-none">
       <span className="sr-only">Loading your students…</span>
       {layout === "review" ? (
-        <div className="mx-auto flex max-w-[1440px] gap-4 px-3 pt-4 pb-6 md:px-6 lg:h-[calc(100dvh-72px)] lg:*:overflow-hidden">
+        <div className="mx-auto flex max-w-[1440px] gap-4 px-3 pt-4 pb-6 md:px-6 lg:h-[calc(100dvh-64px)] lg:*:overflow-hidden">
           <div className={`${CARD} flex-1 lg:max-w-[340px]`}><Rows count={9} /></div>
           <div className={`${CARD} flex-1 max-lg:hidden`}>
             <div className={`${BAR} h-6 w-56`} />

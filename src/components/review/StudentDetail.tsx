@@ -123,7 +123,7 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
   return (
     <main className="flex flex-col rounded-card bg-card lg:h-full lg:overflow-hidden">
       {/* Stays put on wide screens, so finishing a review never needs scrolling back. */}
-      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 pt-3 pb-4 md:px-8 lg:h-23 lg:flex-none lg:flex-nowrap lg:py-0">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 pt-3 pb-4 md:px-8 lg:h-20 lg:flex-none lg:flex-nowrap lg:py-0">
         <Link href="/review" className={`${buttonStyles.quiet} w-full justify-start lg:hidden`}>Back to list</Link>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-3">

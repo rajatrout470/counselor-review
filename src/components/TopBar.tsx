@@ -13,10 +13,10 @@ const PAGES = [
   { href: "/students", label: "Students" },
 ];
 
-/** The review page's height depends on this taking up 72px. */
+/** The review page's height depends on this taking up 64px. */
 export function TopBarFrame({ children }: { children?: React.ReactNode }) {
   return (
-    <header className="sticky top-3 z-10 mx-auto mt-3 flex h-15 w-[calc(100%-24px)] max-w-[1392px] flex-none items-center justify-between gap-3 rounded-full bg-card p-1.5 md:w-[calc(100%-48px)]">
+    <header className="sticky top-3 z-10 mx-auto mt-3 flex h-13 w-[calc(100%-24px)] max-w-[1392px] flex-none items-center justify-between gap-3 rounded-full bg-card p-1 md:w-[calc(100%-48px)]">
       {children}
     </header>
   );

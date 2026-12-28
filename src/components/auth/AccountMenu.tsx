@@ -22,7 +22,7 @@ export function AccountMenu() {
   const [isResetting, setIsResetting] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const id = useId();
-  if (!account) return <span className="size-12" />;
+  if (!account) return <span className="size-11" />;
   const isGuest = account.email === null;
 
   async function signOut() {
@@ -43,13 +43,13 @@ export function AccountMenu() {
         type="button"
         popoverTarget={id}
         aria-label={isGuest ? "Demo menu" : `Account: ${account.name}`}
-        className="flex h-12 flex-none cursor-pointer items-center gap-2.5 rounded-full bg-card p-1 hover:bg-hover md:pr-4"
+        className="flex h-11 flex-none cursor-pointer items-center gap-2.5 rounded-full bg-card p-1 hover:bg-hover md:pr-4"
       >
-        <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-full bg-selected font-medium text-link">{initials(account.name)}</span>
+        <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-selected font-medium text-link">{initials(account.name)}</span>
         <span className="max-w-36 truncate max-md:hidden">{account.name}</span>
       </button>
       {/* The browser closes a popover on Escape or a click outside. */}
-      <div id={id} popover="auto" className="fixed inset-auto top-20 right-3 m-0 w-64 rounded-card bg-card p-2.5 text-ink shadow-overlay md:right-6 min-[1440px]:right-[calc(50vw-696px)]">
+      <div id={id} popover="auto" className="fixed inset-auto top-18 right-3 m-0 w-64 rounded-card bg-card p-2.5 text-ink shadow-overlay md:right-6 min-[1440px]:right-[calc(50vw-696px)]">
         <div className="mb-1.5 border-b border-line px-3 pt-1.5 pb-2.5">
           <p className="truncate font-medium">{isGuest ? "You're using the demo" : account.name}</p>
           {isGuest
