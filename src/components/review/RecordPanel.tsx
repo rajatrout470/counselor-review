@@ -13,7 +13,7 @@ interface Props {
   onEditField: (field: IssueField) => void;
 }
 
-/** Changed one at a time, so a corrected value can replace every one on file. */
+/** Changed one at a time, so a corrected value can replace every one on file. Problems are fixed in the list of things to do. */
 const EDITABLE: IssueField[] = ["graduation", "gpa", "mcat"];
 
 function describe(activity: Activity | null): string | null {
@@ -83,7 +83,7 @@ export function RecordPanel({ student, issues, now, onEditDetails, onEditField }
                   <dd className={`wrap-anywhere ${field && problems.has(field) ? "font-medium text-danger" : value ? "" : "text-muted"}`}>
                     {value || "Not recorded"}
                   </dd>
-                  {field && EDITABLE.includes(field) && (
+                  {field && EDITABLE.includes(field) && !problems.has(field) && (
                     <dd>
                       <Button
                         aria-label={`Edit ${label}`}

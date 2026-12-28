@@ -95,6 +95,7 @@ Screens use these instead of plain `<button>`, `<input>` or `<select>` tags, raw
 - Buttons and fields are 40px tall with a mouse and 44px with a finger. Text comes in two weights and icons in one size.
 - One white card per job, on a flat ground. Inside a card, use hairlines and space, not more boxes.
 - Sage green marks where you are and what you can act on. Red is for late or wrong. Coloured dots show a student's status, and only in lists that mix statuses or head a group.
+- Each thing is done in one place. What is in the list of things to do is not repeated, or ticked off, further down the page.
 - One main button per screen, for what the counselor came to do.
 - Use words before icons, and only show numbers the app really has.
 

@@ -11,7 +11,7 @@ import { Icon } from "@/components/ui/Icon";
 import type { SavedStudent } from "@/data/types";
 import { GROUP_LABELS, STAGE_LABELS, type CaseloadEntry } from "@/logic/caseload";
 import { getDetails } from "@/logic/edits";
-import { getPriority } from "@/logic/priority";
+import { asksForSession, getPriority } from "@/logic/priority";
 import { count, firstName } from "@/logic/text";
 import { changes, errorMessage, type Change } from "@/store/api";
 import { changeStudent, removeStudent, setReviewed, undoChange } from "@/store/caseloadStore";
@@ -55,6 +55,8 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
   const next = findNext(visible, student.id, reviewed);
   const { degree, reapplicant, cycle } = student.goals;
   const first = firstName(student);
+  // Each thing is acted on in one place, so the lists leave out what is already at the top.
+  const flagged = new Set(priority.reasons.flatMap((r) => r.itemId ?? []));
   const drafts = student.essays.filter((e) => e.status === "review").length;
   const tabs = [
     { key: "week", label: "This week", href: `/review/${student.id}` },
@@ -175,8 +177,8 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
             }
           >
             <ActionList entry={entry} headingRef={actionHeading} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
-            <DateList student={student} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
-            <TaskList student={student} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
+            <DateList student={student} flagged={flagged} canAddSession={!asksForSession(priority)} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
+            <TaskList student={student} flagged={flagged} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
             <SessionLog student={student} now={now} onOpenForm={setForm} />
           </Columns>
         )}

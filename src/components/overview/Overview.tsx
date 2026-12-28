@@ -54,7 +54,7 @@ function OverviewContent({ now }: { now: Date }) {
   if (caseload.length === 0) {
     return (
       <main className="flex flex-1">
-        <Message title="No students yet" text="Add your first student to see who needs you each week."><AddStudentButton isPrimary /></Message>
+        <Message title="No students yet" text="Add your first student to see who needs you each week."><AddStudentButton /></Message>
       </main>
     );
   }
@@ -66,7 +66,7 @@ function OverviewContent({ now }: { now: Date }) {
   return (
     <main className={pageStyle}>
       {showIntro && <Intro />}
-      <PageTitle title={headline(inGroup("now").length)} actions={<AddStudentButton />}>
+      <PageTitle title={headline(inGroup("now").length)}>
         <p>{toCheckIn === 0 ? "No check-ins due this week" : `${toCheckIn} more to check in with this week`}</p>
       </PageTitle>
 

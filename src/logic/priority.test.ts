@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { students } from "@/data/students";
 import type { Student } from "@/data/types";
 import { avoidWeekends, toDate } from "./dates";
-import { getPriority } from "./priority";
+import { asksForSession, getPriority } from "./priority";
 
 const today = new Date(2026, 11, 24);
 
@@ -75,5 +75,17 @@ describe("getPriority", () => {
       const count = (group: string) => groups.filter((g) => g === group).length;
       expect([count("now"), count("week"), count("track")]).toEqual([6, 10, 19]);
     }
+  });
+});
+
+describe("asksForSession", () => {
+  it("asks when nothing is booked", () => {
+    expect(asksForSession(getPriority({ ...calm, sessions: [] }, today))).toBe(true);
+    expect(asksForSession(getPriority(calm, today))).toBe(false);
+  });
+
+  it("leaves it to interview prep when an interview is close", () => {
+    const student = { ...calm, sessions: [], interviews: [{ school: "Tufts", day: 3 }] };
+    expect(asksForSession(getPriority(student, today))).toBe(false);
   });
 });

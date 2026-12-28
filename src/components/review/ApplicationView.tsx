@@ -34,6 +34,9 @@ export function ApplicationView({ entry, isSaving, onSave, onSaveNow, onOpenForm
   const rules = getRules(student);
   const isWriting = student.stage === "mcat-prep" || student.stage === "essays";
   const checks = checkApplication(student, issues);
+  const toRead = new Set(isWriting ? checks.filter((c) => c.next === "read").map((c) => c.title) : []);
+  /** Already on the list of what they owe, so there is no need to ask again. */
+  const isAsked = (request?: string) => student.tasks.some((t) => !t.done && t.title === request);
   const left = checks.filter((c) => !c.isDone).length;
   const first = firstName(student);
   const hasExperience = Object.values(student.experience).some(Boolean);
@@ -57,9 +60,9 @@ export function ApplicationView({ entry, isSaving, onSave, onSaveNow, onOpenForm
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium"><span className="sr-only">{isDone ? "Done: " : "To do: "}</span>{title}</p>
-                  <p className="text-meta text-soft">{detail}</p>
+                  <p className="text-meta text-soft">{detail}{isAsked(request) && ". You've asked for this"}</p>
                 </div>
-                {request && (
+                {request && !isAsked(request) && (
                   <Button aria-label={`Ask for: ${request}`} variant="secondary" onClick={() => onOpenForm({ type: "task", title: request })}>
                     Ask {first}
                   </Button>
@@ -95,7 +98,7 @@ export function ApplicationView({ entry, isSaving, onSave, onSaveNow, onOpenForm
               detail={`${ESSAY_STATUS_LABELS[essay.status]}, ${essay.text.length.toLocaleString("en-US")} of ${count(essay.limit, "character")}`}
               problem={checkEssay(essay)}
               editLabel="Edit or give feedback"
-              onEdit={() => setOpen({ essay })}
+              onEdit={toRead.has(essay.title) ? undefined : () => setOpen({ essay })}
             >
               <p>{essay.text || "No draft yet."}</p>
               {essay.feedback && <p><span className="font-medium text-ink">Your feedback:</span> {essay.feedback}</p>}

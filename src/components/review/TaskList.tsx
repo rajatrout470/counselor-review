@@ -10,6 +10,8 @@ import type { OpenForm } from "./EditForm";
 
 interface Props {
   student: Student;
+  /** Tasks and deadlines already in the list of things to do, so not repeated here. */
+  flagged: ReadonlySet<string>;
   now: Date;
   isSaving: boolean;
   onChange: (message: string, change: Change) => void;
@@ -17,10 +19,11 @@ interface Props {
 }
 
 /** What the student still owes. Received ones fold away, since nobody has to act on them. */
-export function TaskList({ student, now, isSaving, onChange, onOpenForm }: Props) {
+export function TaskList({ student, flagged, now, isSaving, onChange, onOpenForm }: Props) {
   const [showsReceived, setShowsReceived] = useState(false);
   const tasks = [...student.tasks].sort((a, b) => a.dueDay - b.dueDay);
-  const open = tasks.filter((t) => !t.done);
+  const open = tasks.filter((t) => !t.done && !flagged.has(t.id));
+  const hasFlagged = tasks.some((t) => flagged.has(t.id));
   const received = tasks.filter((t) => t.done);
 
   function row(task: Task) {
@@ -49,7 +52,7 @@ export function TaskList({ student, now, isSaving, onChange, onOpenForm }: Props
       title={`Tasks ${firstName(student)} owes you`}
       action={<Button variant="quiet" onClick={() => onOpenForm({ type: "task" })}>Add task</Button>}
     >
-      {open.length === 0 && <Empty>Nothing outstanding.</Empty>}
+      {open.length === 0 && <Empty>{hasFlagged ? "Nothing else outstanding." : "Nothing outstanding."}</Empty>}
       <ul>{open.map(row)}</ul>
       {received.length > 0 && (
         <>

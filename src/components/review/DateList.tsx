@@ -9,6 +9,10 @@ import { DatedRow } from "./Layout";
 
 interface Props {
   student: Student;
+  /** Tasks and deadlines already in the list of things to do, so not repeated here. */
+  flagged: ReadonlySet<string>;
+  /** False when the list of things to do already asks for a session. */
+  canAddSession: boolean;
   now: Date;
   isSaving: boolean;
   onChange: (message: string, change: Change) => void;
@@ -16,12 +20,14 @@ interface Props {
 }
 
 /** Interviews, sessions and deadlines together, in the order they happen. */
-export function DateList({ student, now, isSaving, onChange, onOpenForm }: Props) {
+export function DateList({ student, flagged, canAddSession, now, isSaving, onChange, onOpenForm }: Props) {
   const items = [
     ...student.interviews.filter((i) => i.day >= 0).map((i, n) => ({ key: `interview-${n}`, day: i.day, title: `Interview, ${i.school}`, time: null, deadline: null })),
     ...student.sessions.filter((s) => s.day >= 0).map((s, n) => ({ key: `session-${n}`, day: s.day, title: `Session with you, ${s.topic}`, time: s.time, deadline: null })),
-    ...student.deadlines.filter((d) => !d.done || d.day >= 0).map((d) => ({ key: d.id, day: d.day, title: d.title, time: null, deadline: d })),
+    ...student.deadlines.filter((d) => (!d.done || d.day >= 0) && !flagged.has(d.id)).map((d) => ({ key: d.id, day: d.day, title: d.title, time: null, deadline: d })),
   ].sort((a, b) => a.day - b.day);
+
+  const hasFlagged = student.deadlines.some((d) => flagged.has(d.id));
 
   return (
     <Section
@@ -30,14 +36,14 @@ export function DateList({ student, now, isSaving, onChange, onOpenForm }: Props
         <AddMenu
           label="Add date"
           items={[
-            { label: "Session with you", onSelect: () => onOpenForm({ type: "session" }) },
+            ...(canAddSession ? [{ label: "Session with you", onSelect: () => onOpenForm({ type: "session" }) }] : []),
             { label: "Interview", onSelect: () => onOpenForm({ type: "interview" }) },
             { label: "Deadline", onSelect: () => onOpenForm({ type: "deadline" }) },
           ]}
         />
       }
     >
-      {items.length === 0 && <Empty>No sessions, interviews or deadlines.</Empty>}
+      {items.length === 0 && <Empty>{hasFlagged ? "Nothing else coming up." : "No sessions, interviews or deadlines."}</Empty>}
       <ul>
         {items.map(({ key, day, title, time, deadline }) => {
           const isLate = day < 0 && !deadline?.done;

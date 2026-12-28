@@ -66,7 +66,8 @@ interface RowProps {
   /** Shown even when closed. */
   problem?: string | null;
   editLabel: string;
-  onEdit: () => void;
+  /** Leave out when it is already offered in the list of things to do. */
+  onEdit?: () => void;
   children: ReactNode;
 }
 
@@ -103,7 +104,7 @@ export function DropdownRow({ title, detail, problem, editLabel, onEdit, childre
         {/* About 70 characters a line, which is comfortable for a long essay. */}
         <div className="flex max-w-[600px] flex-col gap-4 whitespace-pre-wrap text-ink wrap-anywhere">{children}</div>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button aria-label={`${editLabel}: ${title}`} variant="secondary" onClick={onEdit}>{editLabel}</Button>
+          {onEdit && <Button aria-label={`${editLabel}: ${title}`} variant="secondary" onClick={onEdit}>{editLabel}</Button>}
           <Button aria-label={`Close ${title}`} variant="quiet" onClick={close}>Close</Button>
         </div>
       </div>

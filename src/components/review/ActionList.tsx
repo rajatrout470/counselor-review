@@ -5,7 +5,7 @@ import { Panel, panelRowStyle } from "@/components/ui/Section";
 import { GROUP_LABELS, type CaseloadEntry } from "@/logic/caseload";
 import type { DataIssue } from "@/logic/dataChecks";
 import { formatDay, formatMonth } from "@/logic/dates";
-import type { Reason } from "@/logic/priority";
+import { asksForSession, type Reason } from "@/logic/priority";
 import { count, firstName } from "@/logic/text";
 import { changes, type Change } from "@/store/api";
 import type { OpenForm } from "./EditForm";
@@ -65,8 +65,7 @@ export function ActionList({ entry, headingRef, isSaving, onChange, onOpenForm }
         );
       }
       case "no-session": {
-        // Booking interview prep fixes this too, so don't ask twice.
-        if (priority.reasons.some((r) => r.kind === "interview")) return null;
+        if (!asksForSession(priority)) return null;
         return row("Nothing on the calendar", "Schedule session", () => onOpenForm({ type: "session" }));
       }
       case "data":

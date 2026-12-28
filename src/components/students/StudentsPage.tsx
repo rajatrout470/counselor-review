@@ -66,7 +66,7 @@ function Directory({ now }: { now: Date }) {
 
   return (
     <main className={pageStyle}>
-      <PageTitle title="Students" actions={<AddStudentButton isPrimary />}>
+      <PageTitle title="Students" actions={<AddStudentButton />}>
         <p aria-live="polite">
           {entries.length === caseload.length ? `${caseload.length} on your caseload` : `${entries.length} of ${caseload.length} shown`}
         </p>
