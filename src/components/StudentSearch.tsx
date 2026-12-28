@@ -58,7 +58,7 @@ export function StudentSearch() {
           setQuery(event.target.value);
           setIsOpen(true);
         }}
-        className="rounded-full! border-transparent! bg-ground! pl-10"
+        className="h-11 rounded-full! border-transparent! bg-ground! pl-10"
       />
       {isOpen && query.trim() && (
         // Without preventDefault, Safari closes this before the click lands.
