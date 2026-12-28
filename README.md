@@ -11,7 +11,7 @@ Every visitor gets their own copy of 35 fictional students, so change anything y
 A counselor has about 20 minutes a week for 30 to 40 students, so the app does the sorting:
 
 1. **Overview** says how many students need attention now, and why.
-2. **Review** goes through them in order. Each problem has a button that fixes it, and "Mark reviewed, next student" moves on.
+2. **Review** goes through them in order. Each problem has a button that fixes it, "Mark reviewed" ticks the student off (press it again to undo), and "Next student" moves on.
 3. **Application**, a tab beside each student, holds their essays and activities and shows what is left before they can submit.
 4. **Students** finds anyone by name, school or stage.
 

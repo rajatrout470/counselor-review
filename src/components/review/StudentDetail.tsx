@@ -24,9 +24,10 @@ import { useReview } from "./ReviewContext";
 import { SessionLog } from "./SessionLog";
 import { TaskList } from "./TaskList";
 
-/** The most urgent student in the list who hasn't been reviewed yet. */
+/** The next student down the list who isn't reviewed, then back round to anyone skipped. */
 function findNext(visible: CaseloadEntry[], currentId: string, reviewed: ReadonlySet<string>) {
-  return visible.find(({ student }) => student.id !== currentId && !reviewed.has(student.id));
+  const position = visible.findIndex(({ student }) => student.id === currentId);
+  return [...visible.slice(position + 1), ...visible.slice(0, Math.max(position, 0))].find(({ student }) => !reviewed.has(student.id));
 }
 
 interface DetailProps {
@@ -47,7 +48,6 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
   const [form, setForm] = useState<OpenForm | "details" | "delete" | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const actionHeading = useRef<HTMLHeadingElement>(null);
-  const nameHeading = useRef<HTMLHeadingElement>(null);
 
   const isReviewed = reviewed.has(student.id);
   const next = findNext(visible, student.id, reviewed);
@@ -93,29 +93,32 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
     });
   }
 
-  function finishReview() {
-    if (!isReviewed) {
-      setReviewed([student.id], true);
-      showToast({ message: `${student.name} reviewed.`, undo: () => setReviewed([student.id], false) });
-    }
-    if (next) router.push(`/review/${next.student.id}`);
+  function toggleReviewed() {
+    setReviewed([student.id], !isReviewed);
+    showToast({
+      message: `${student.name} ${isReviewed ? "marked as not reviewed" : "reviewed"}.`,
+      undo: () => setReviewed([student.id], isReviewed),
+    });
   }
 
-  function unreview() {
-    setReviewed([student.id], false);
-    showToast({ message: `${student.name} marked as not reviewed.`, undo: () => setReviewed([student.id], true) });
-    // This button is about to go, so give keyboard focus somewhere to land.
-    nameHeading.current?.focus();
-  }
-
+  // The dark button is the likely next step: finish this student, then move on.
   const reviewButtons = (
-    <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-1 max-lg:justify-between">
-      {isReviewed && !next && <p className="text-muted">Everyone in this list is reviewed.</p>}
-      {isReviewed && <button type="button" className={buttonStyles.quiet} onClick={unreview}>Mark as not reviewed</button>}
-      {(next || !isReviewed) && (
-        <button type="button" className={`${buttonStyles.primary} max-lg:flex-1`} onClick={finishReview}>
-          {!next ? "Mark reviewed" : isReviewed ? "Next student" : "Mark reviewed, next student"}
-        </button>
+    <div className="flex flex-wrap items-center justify-end gap-2">
+      {isReviewed && !next && <p className="mr-3 text-muted max-lg:mr-0 max-lg:w-full">Everyone in this list is reviewed.</p>}
+      <button
+        type="button"
+        aria-label={isReviewed ? "Reviewed. Mark as not reviewed" : undefined}
+        title={isReviewed ? "Mark as not reviewed" : undefined}
+        className={`${isReviewed ? buttonStyles.secondary : buttonStyles.primary} gap-1.5 max-lg:flex-1 max-lg:px-3`}
+        onClick={toggleReviewed}
+      >
+        {isReviewed && <Icon name="check" />}
+        {isReviewed ? "Reviewed" : "Mark reviewed"}
+      </button>
+      {next && (
+        <Link href={`/review/${next.student.id}`} className={`${isReviewed ? buttonStyles.primary : buttonStyles.secondary} max-lg:flex-1 max-lg:px-3`}>
+          Next student
+        </Link>
       )}
     </div>
   );
@@ -126,10 +129,7 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 pt-3 pb-4 md:px-8 lg:h-20 lg:flex-none lg:flex-nowrap lg:py-0">
         <Link href="/review" className={`${buttonStyles.quiet} w-full justify-start lg:hidden`}>Back to list</Link>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline gap-x-3">
-            <h2 ref={nameHeading} tabIndex={-1} className="text-title font-medium outline-none">{student.name}</h2>
-            {isReviewed && <p className="flex items-center gap-1 text-meta font-medium text-link"><Icon name="check" />Reviewed this week</p>}
-          </div>
+          <h2 className="text-title font-medium">{student.name}</h2>
           <p className="text-muted lg:truncate">
             {STAGE_LABELS[student.stage]}, {degree} {reapplicant ? "re-applicant" : "first-time applicant"} for {cycle}{student.pronouns && ` (${student.pronouns})`}
           </p>

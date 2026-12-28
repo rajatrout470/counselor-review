@@ -5,7 +5,7 @@ import { Dialog } from "./Dialog";
 const STEPS = [
   { title: "See who needs you", text: "Caseload checks every student's dates, tasks and record, and puts the most urgent first." },
   { title: "Open a student and fix what you can", text: "Each problem has a button beside it, such as Schedule prep." },
-  { title: "Mark them reviewed", text: "The next student opens. Every Monday the list starts again." },
+  { title: "Mark them reviewed", text: "Then press Next student. Every Monday the list starts again." },
 ];
 
 const WORDS = [
