@@ -10,9 +10,9 @@ interface ColumnsProps {
 export function Columns({ children, aside }: ColumnsProps) {
   return (
     <div className="@container">
-      <div className="grid items-start gap-x-8 gap-y-10 @3xl:grid-cols-[minmax(0,1fr)_288px]">
+      <div className="grid items-start gap-x-12 gap-y-10 @3xl:grid-cols-[minmax(0,1fr)_264px]">
         <div className="flex min-w-0 flex-col gap-7">{children}</div>
-        <aside className="flex min-w-0 flex-col gap-8 max-lg:border-t max-lg:border-line max-lg:pt-8 @3xl:border-t-0 @3xl:border-l @3xl:border-line @3xl:pt-0 @3xl:pl-8">{aside}</aside>
+        <aside className="flex min-w-0 flex-col gap-8 max-lg:border-t max-lg:border-line max-lg:pt-8 @3xl:border-t-0 @3xl:pt-0">{aside}</aside>
       </div>
     </div>
   );
