@@ -103,14 +103,14 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
     });
   }
 
-  // The dark button is the likely next step: finish this student, then move on.
+  // Fills in once pressed, like a checkbox, so a glance shows who is done.
   const reviewButtons = (
     <div className="flex flex-wrap items-center justify-end gap-2">
       {isReviewed && !next && <p className="mr-3 text-muted max-lg:mr-0 max-lg:w-full">Everyone in this list is reviewed.</p>}
       <Button
         aria-label={isReviewed ? "Reviewed. Mark as not reviewed" : undefined}
         title={isReviewed ? "Mark as not reviewed" : undefined}
-        variant={isReviewed ? "secondary" : "primary"}
+        variant={isReviewed ? "primary" : "secondary"}
         className="gap-1.5 max-lg:flex-1 max-lg:px-3"
         onClick={toggleReviewed}
       >
@@ -118,7 +118,7 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
         {isReviewed ? "Reviewed" : "Mark reviewed"}
       </Button>
       {next && (
-        <ButtonLink href={`/review/${next.student.id}`} variant={isReviewed ? "primary" : "secondary"} className="max-lg:flex-1 max-lg:px-3">
+        <ButtonLink href={`/review/${next.student.id}`} variant="secondary" className="max-lg:flex-1 max-lg:px-3">
           Next student
         </ButtonLink>
       )}
