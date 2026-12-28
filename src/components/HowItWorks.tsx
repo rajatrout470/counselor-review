@@ -1,6 +1,8 @@
 import { closeIntro } from "@/store/intro";
-import { buttonStyles, cardStyle } from "./buttonStyles";
-import { Dialog } from "./Dialog";
+import { Button } from "./ui/Button";
+import { Dialog } from "./ui/Dialog";
+import { Heading } from "./ui/Heading";
+import { cardStyle } from "./ui/styles";
 
 const STEPS = [
   { title: "See who needs you", text: "Caseload checks every student's dates, tasks and record, and puts the most urgent first." },
@@ -35,8 +37,8 @@ export function Intro() {
   return (
     <section aria-labelledby="intro-title" className={`${cardStyle} mb-4`}>
       <div className="mb-3 flex items-center justify-between gap-4">
-        <h2 id="intro-title" className="text-heading font-medium">How your weekly review works</h2>
-        <button type="button" className={buttonStyles.secondary} onClick={closeIntro}>Got it</button>
+        <Heading id="intro-title">How your weekly review works</Heading>
+        <Button variant="secondary" onClick={closeIntro}>Got it</Button>
       </div>
       <Steps className="md:grid-cols-3" />
     </section>
@@ -48,16 +50,16 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title="How it works" onClose={onClose}>
       <Steps />
-      <h3 className="mt-7 mb-2 text-heading font-medium">Words you&apos;ll see</h3>
+      <Heading as="h3" className="mt-7 mb-2">Words you&apos;ll see</Heading>
       <dl>
         {WORDS.map(([word, meaning]) => (
-          <div key={word} className="border-t border-line py-2.5">
+          <div key={word} className="border-t border-line py-3">
             <dt className="font-medium">{word}</dt>
             <dd className="text-soft">{meaning}</dd>
           </div>
         ))}
       </dl>
-      <button type="button" className={`${buttonStyles.primary} mt-4 w-full`} onClick={onClose}>Close</button>
+      <Button variant="primary" className="mt-4 w-full" onClick={onClose}>Close</Button>
     </Dialog>
   );
 }

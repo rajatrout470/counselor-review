@@ -82,8 +82,17 @@ Serve the site over HTTPS anywhere but your own computer. The host must pass on 
 
 ## Design
 
-Colours, text sizes, corners and the one shadow are named in `src/app/globals.css`, with a light and a dark value for each colour. Buttons, fields and tables share the classes in `src/components/buttonStyles.ts` and `tableStyles.ts`. Use those names instead of raw values.
+Every screen is built from one set of parts, so the same thing always looks and behaves the same.
 
+| Layer | Where | What it holds |
+|---|---|---|
+| Tokens | `src/app/globals.css` | Colours for light and dark, four text sizes, three corners, one shadow, one control height |
+| Components | `src/components/ui` | `Button`, `Field` (inputs, selects, checkboxes), `Heading`, `Section`, `Dialog`, `Progress`, `Icon` and more |
+| Shared styles | `src/components/ui/styles.ts` | Pages, cards, menus, list links and tables |
+
+Screens use these instead of plain `<button>`, `<input>` or `<select>` tags, raw colours or other text sizes. `npm run lint` fails if they don't.
+
+- Buttons and fields are 40px tall with a mouse and 44px with a finger. Text comes in two weights and icons in one size.
 - One white card per job, on a flat ground. Inside a card, use hairlines and space, not more boxes.
 - Sage green marks where you are and what you can act on. Red is for late or wrong. Coloured dots show a student's status, and only in lists that mix statuses or head a group.
 - One main button per screen, for what the counselor came to do.

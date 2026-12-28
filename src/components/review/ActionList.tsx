@@ -1,13 +1,14 @@
 import type { Ref } from "react";
-import { buttonStyles } from "@/components/buttonStyles";
 import { GroupDot } from "@/components/GroupDot";
+import { Button } from "@/components/ui/Button";
+import { Panel, panelRowStyle } from "@/components/ui/Section";
 import { GROUP_LABELS, type CaseloadEntry } from "@/logic/caseload";
 import type { DataIssue } from "@/logic/dataChecks";
 import { formatDay, formatMonth } from "@/logic/dates";
 import type { Reason } from "@/logic/priority";
+import { count, firstName } from "@/logic/text";
 import { changes, type Change } from "@/store/api";
 import type { OpenForm } from "./EditForm";
-import { Panel, panelRowStyle } from "./Layout";
 import { useReview } from "./ReviewContext";
 
 interface Props {
@@ -108,14 +109,14 @@ export function ActionList({ entry, headingRef, isSaving, onChange, onOpenForm }
     return { key, title, detail, buttons: [{ label, onClick: () => onOpenForm({ type: "value", field }) }] };
   }
 
-  const firstName = student.name.split(" ")[0];
+  const first = firstName(student);
   const rows = [...priority.reasons.map(reasonRow).filter((r) => r !== null), ...issues.map(issueRow)];
 
   return (
     <Panel
       label={<><GroupDot group={priority.group} />{GROUP_LABELS[priority.group]}</>}
-      title={rows.length === 0 ? `Nothing to do for ${firstName}` : `${rows.length} ${rows.length === 1 ? "thing" : "things"} to do for ${firstName}`}
-      hint={rows.length === 0 ? `You can mark ${firstName} reviewed.` : undefined}
+      title={rows.length === 0 ? `Nothing to do for ${first}` : `${count(rows.length, "thing")} to do for ${first}`}
+      hint={rows.length === 0 ? `You can mark ${first} reviewed.` : undefined}
       titleRef={headingRef}
     >
       {rows.length > 0 && (
@@ -128,7 +129,7 @@ export function ActionList({ entry, headingRef, isSaving, onChange, onOpenForm }
               </div>
               <div className="flex flex-wrap gap-2">
                 {row.buttons.map(({ label, onClick }) => (
-                  <button key={label} type="button" disabled={isSaving} className={`${buttonStyles.secondary} bg-card`} onClick={onClick}>{label}</button>
+                  <Button key={label} disabled={isSaving} variant="secondary" onClick={onClick}>{label}</Button>
                 ))}
               </div>
             </li>

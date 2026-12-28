@@ -7,9 +7,9 @@ const PATHS = {
 };
 
 /** Only where a symbol is quicker to read than a word. Its label is always nearby. */
-export function Icon({ name, className = "size-4" }: { name: keyof typeof PATHS; className?: string }) {
+export function Icon({ name, className = "" }: { name: keyof typeof PATHS; className?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`flex-none ${className}`}>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`size-4 flex-none ${className}`}>
       <path d={PATHS[name]} />
     </svg>
   );

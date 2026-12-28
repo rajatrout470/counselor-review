@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { addStudent } from "@/store/caseloadStore";
 import { showToast } from "@/store/toast";
-import { buttonStyles } from "./buttonStyles";
 import { StudentForm } from "./StudentForm";
+import { Button } from "./ui/Button";
 
 /** Primary on the pages where adding someone is the main thing to do. */
 export function AddStudentButton({ isPrimary = false }: { isPrimary?: boolean }) {
@@ -13,7 +13,7 @@ export function AddStudentButton({ isPrimary = false }: { isPrimary?: boolean })
   const router = useRouter();
   return (
     <>
-      <button type="button" className={isPrimary ? buttonStyles.primary : buttonStyles.secondary} onClick={() => setIsOpen(true)}>Add student</button>
+      <Button variant={isPrimary ? "primary" : "secondary"} onClick={() => setIsOpen(true)}>Add student</Button>
       {isOpen && (
         <StudentForm
           onClose={() => setIsOpen(false)}

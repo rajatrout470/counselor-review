@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { buttonStyles } from "@/components/buttonStyles";
 import { LoadError } from "@/components/LoadError";
 import { Loading } from "@/components/Loading";
-import { Message } from "@/components/Message";
+import { ButtonLink } from "@/components/ui/Button";
+import { Message } from "@/components/ui/Message";
+import { reviewPageStyle } from "@/components/ui/styles";
 import type { Stage } from "@/data/types";
 import { matchesSearch, type CaseloadEntry } from "@/logic/caseload";
 import { useCaseload } from "@/store/useCaseload";
@@ -59,7 +59,7 @@ function ReviewContent({ now, caseload, reviewed, children }: ContentProps) {
 
   return (
     <ReviewContext value={{ now, current, visible, reviewed }}>
-      <div className="mx-auto flex min-h-0 w-full max-w-[1440px] flex-1 gap-4 px-3 pt-4 pb-6 md:px-6 lg:h-[calc(100dvh-64px)] lg:flex-none">
+      <div className={`${reviewPageStyle} min-h-0 flex-1`}>
         <div className={`min-w-0 flex-1 lg:max-w-[340px] ${id ? "max-lg:hidden" : ""}`}>
           <StudentPicker
             query={query}
@@ -75,9 +75,9 @@ function ReviewContent({ now, caseload, reviewed, children }: ContentProps) {
               title={id ? "Student not found" : "No students yet"}
               text={id ? "They may have been deleted, or the link may be wrong." : "Add your first student to start reviewing."}
             >
-              <Link href={id ? "/review" : "/students"} className={buttonStyles.primary}>
+              <ButtonLink href={id ? "/review" : "/students"} variant="primary">
                 {id ? "Back to review" : "Go to students"}
-              </Link>
+              </ButtonLink>
             </Message>
           )}
         </div>

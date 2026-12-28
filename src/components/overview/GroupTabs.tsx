@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/Button";
+
 export type Filter = "now" | "week" | "track" | "issues";
 
 export interface Tab {
@@ -20,18 +22,18 @@ export function GroupTabs({ tabs, selected, onSelect }: Props) {
       {tabs.map(({ filter, label, count }) => {
         const isSelected = filter === selected;
         return (
-          <button
+          <Button
+            variant="plain"
             key={filter}
-            type="button"
             aria-pressed={isSelected}
             onClick={() => onSelect(filter)}
-            className={`flex min-h-10 flex-none cursor-pointer items-center gap-2 rounded-full px-4 pointer-coarse:min-h-11 ${
+            className={`flex min-h-control flex-none items-center gap-2 rounded-full px-4 ${
               isSelected ? "bg-selected font-medium text-link" : "text-muted hover:bg-hover hover:text-ink"
             }`}
           >
             {label}
             <span>{count}</span>
-          </button>
+          </Button>
         );
       })}
     </div>

@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { buttonStyles, checkboxStyle } from "@/components/buttonStyles";
+import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Field";
+import { Section, Empty } from "@/components/ui/Section";
 import type { Student, Task } from "@/data/types";
 import { formatDay } from "@/logic/dates";
+import { firstName } from "@/logic/text";
 import { changes, type Change } from "@/store/api";
 import type { OpenForm } from "./EditForm";
-import { emptyStyle, Section } from "./Layout";
 
 interface Props {
   student: Student;
@@ -26,14 +28,12 @@ export function TaskList({ student, now, isSaving, onChange, onOpenForm }: Props
     return (
       <li key={task.id} className="border-t border-line">
         <label className="flex min-h-12 cursor-pointer items-center gap-3 py-2">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={task.done}
             disabled={isSaving}
             onChange={() =>
               onChange(`${task.title} ${task.done ? "reopened" : "received"}.`, changes.taskDone(task.id, !task.done))
             }
-            className={checkboxStyle}
           />
           <span className={`min-w-0 flex-1 wrap-anywhere ${task.done ? "text-muted" : "font-medium"}`}>{task.title}</span>
           <span className={`text-meta whitespace-nowrap ${isLate ? "font-medium text-danger" : "text-muted"}`}>
@@ -46,17 +46,17 @@ export function TaskList({ student, now, isSaving, onChange, onOpenForm }: Props
 
   return (
     <Section
-      title={`Tasks ${student.name.split(" ")[0]} owes you`}
-      action={<button type="button" className={buttonStyles.quiet} onClick={() => onOpenForm({ type: "task" })}>Add task</button>}
+      title={`Tasks ${firstName(student)} owes you`}
+      action={<Button variant="quiet" onClick={() => onOpenForm({ type: "task" })}>Add task</Button>}
     >
-      {open.length === 0 && <p className={emptyStyle}>Nothing outstanding.</p>}
+      {open.length === 0 && <Empty>Nothing outstanding.</Empty>}
       <ul>{open.map(row)}</ul>
       {received.length > 0 && (
         <>
           {showsReceived && <ul>{received.map(row)}</ul>}
-          <button type="button" aria-expanded={showsReceived} className={buttonStyles.quiet} onClick={() => setShowsReceived(!showsReceived)}>
+          <Button aria-expanded={showsReceived} variant="quiet" onClick={() => setShowsReceived(!showsReceived)}>
             {showsReceived ? "Hide received" : `Show ${received.length} received`}
-          </button>
+          </Button>
         </>
       )}
     </Section>

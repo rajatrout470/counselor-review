@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
-import { buttonStyles } from "@/components/buttonStyles";
-import { Icon } from "@/components/Icon";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { menuStyle, menuItemStyle } from "@/components/ui/styles";
 
 interface Props {
   label: string;
@@ -25,16 +26,16 @@ export function AddMenu({ label, items }: Props) {
         button.current?.focus();
       }}
     >
-      <button ref={button} type="button" aria-expanded={isOpen} aria-controls={id} className={`${buttonStyles.quiet} gap-1`} onClick={() => setIsOpen(!isOpen)}>
+      <Button ref={button} aria-expanded={isOpen} aria-controls={id} variant="quiet" className="gap-1" onClick={() => setIsOpen(!isOpen)}>
         {label} <Icon name="down" />
-      </button>
+      </Button>
       {/* tabIndex keeps Safari, which doesn't focus clicked buttons, from closing this too early. */}
-      <div id={id} hidden={!isOpen} tabIndex={-1} className="absolute top-full right-0 z-10 w-48 rounded-field bg-card p-1.5 shadow-overlay outline-none">
+      <div id={id} hidden={!isOpen} tabIndex={-1} className={`${menuStyle} absolute top-full right-0 z-10 w-48 outline-none`}>
         {items.map((item) => (
-          <button
+          <Button
+            variant="plain"
             key={item.label}
-            type="button"
-            className="flex min-h-10 w-full cursor-pointer items-center rounded-row px-3 text-left -outline-offset-2 hover:bg-hover pointer-coarse:min-h-11"
+            className={menuItemStyle}
             onClick={() => {
               // Focus first, so closing the form comes back to a button that still shows.
               button.current?.focus();
@@ -43,7 +44,7 @@ export function AddMenu({ label, items }: Props) {
             }}
           >
             {item.label}
-          </button>
+          </Button>
         ))}
       </div>
     </div>

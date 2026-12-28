@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { AddStudentButton } from "@/components/AddStudentButton";
-import { cardStyle } from "@/components/buttonStyles";
 import { Intro } from "@/components/HowItWorks";
 import { LoadError } from "@/components/LoadError";
 import { Loading } from "@/components/Loading";
-import { Message } from "@/components/Message";
-import { PageTitle } from "@/components/PageTitle";
+import { Message } from "@/components/ui/Message";
+import { PageTitle } from "@/components/ui/PageTitle";
+import { pageStyle, cardStyle } from "@/components/ui/styles";
 import { getUpcoming, GROUP_LABELS, type CaseloadEntry } from "@/logic/caseload";
+import { count } from "@/logic/text";
 import { setReviewed } from "@/store/caseloadStore";
 import { useShowIntro } from "@/store/intro";
 import { useCaseload } from "@/store/useCaseload";
@@ -36,7 +37,7 @@ function matches(entry: CaseloadEntry, filter: Filter): boolean {
 /** The page's title is its answer: how many students need the counselor now. */
 function headline(urgent: number): string {
   if (urgent === 0) return "Nobody needs urgent attention";
-  return urgent === 1 ? "1 student needs attention now" : `${urgent} students need attention now`;
+  return `${count(urgent, "student")} ${urgent === 1 ? "needs" : "need"} attention now`;
 }
 
 export function Overview() {
@@ -63,7 +64,7 @@ function OverviewContent({ now }: { now: Date }) {
   const toCheckIn = inGroup("week").length;
 
   return (
-    <main className="mx-auto w-full max-w-[1440px] px-3 pt-8 pb-6 md:px-6">
+    <main className={pageStyle}>
       {showIntro && <Intro />}
       <PageTitle title={headline(inGroup("now").length)} actions={<AddStudentButton />}>
         <p>{toCheckIn === 0 ? "No check-ins due this week" : `${toCheckIn} more to check in with this week`}</p>

@@ -65,6 +65,11 @@ export function formatDay(day: Day, today: Date): string {
   return `${weekday} ${date.getDate()} ${month}`;
 }
 
+/** Such as "Mon 28 Dec", or "Today". */
+export function nameDay(day: Day, today: Date): string {
+  return day === 0 ? "Today" : formatDay(day, today);
+}
+
 /** Such as "Tomorrow", "In 5 days" or "2 days ago". */
 export function describeDay(day: Day): string {
   if (day === 0) return "Today";

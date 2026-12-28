@@ -2,8 +2,8 @@
 
 import type { Stage, StudentDetails, TargetDegree } from "@/data/types";
 import { STAGE_LABELS } from "@/logic/caseload";
-import { checkboxStyle, fieldStyle, selectStyle } from "./buttonStyles";
-import { DialogForm, Field } from "./DialogForm";
+import { DialogForm } from "./ui/DialogForm";
+import { CheckboxField, TextField, SelectField } from "./ui/Field";
 
 const DEGREES: TargetDegree[] = ["MD", "DO", "MD/PhD"];
 
@@ -42,38 +42,25 @@ export function StudentForm({ details, onSave, onClose }: Props) {
       onSubmit={submit}
       onClose={onClose}
     >
-      <div className="grid grid-cols-2 gap-x-3 gap-y-3.5 max-sm:grid-cols-1">
-        <Field label="Name"><input name="name" autoComplete="off" required maxLength={100} defaultValue={details?.name} className={fieldStyle} /></Field>
-        <Field label="Pronouns (optional)"><input name="pronouns" autoComplete="off" maxLength={40} defaultValue={details?.pronouns} className={fieldStyle} /></Field>
-        <Field label="Stage">
-          <select name="stage" defaultValue={details?.stage} className={selectStyle}>
-            {Object.entries(STAGE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </Field>
-        <Field label="Applying for">
-          <select name="degree" defaultValue={details?.degree} className={selectStyle}>
-            {DEGREES.map((degree) => <option key={degree}>{degree}</option>)}
-          </select>
-        </Field>
-        <Field label="Application year">
-          <input name="cycle" type="number" inputMode="numeric" defaultValue={details?.cycle ?? new Date().getFullYear() + 1} className={fieldStyle} />
-        </Field>
-        <label className="flex min-h-9 cursor-pointer items-center gap-2.5 self-end pointer-coarse:min-h-11">
-          <input name="reapplicant" type="checkbox" defaultChecked={details?.reapplicant} className={checkboxStyle} />
-          Has applied before
-        </label>
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4 max-sm:grid-cols-1">
+        <TextField label="Name" name="name" autoComplete="off" required maxLength={100} defaultValue={details?.name} />
+        <TextField label="Pronouns (optional)" name="pronouns" autoComplete="off" maxLength={40} defaultValue={details?.pronouns} />
+        <SelectField label="Stage" name="stage" defaultValue={details?.stage} options={STAGE_LABELS} />
+        <SelectField label="Applying for" name="degree" defaultValue={details?.degree} options={DEGREES} />
+        <TextField label="Application year" name="cycle" type="number" inputMode="numeric" defaultValue={details?.cycle ?? new Date().getFullYear() + 1} />
+        <CheckboxField label="Has applied before" name="reapplicant" defaultChecked={details?.reapplicant} />
       </div>
 
       <p className="mt-1 border-t border-line pt-4 font-medium">Background (optional)</p>
-      <div className="grid grid-cols-2 gap-x-3 gap-y-3.5 max-sm:grid-cols-1">
-        <Field label="School"><input name="school" maxLength={200} defaultValue={details?.school} className={fieldStyle} /></Field>
-        <Field label="Degree"><input name="major" maxLength={200} placeholder="BS Biology" defaultValue={details?.major} className={fieldStyle} /></Field>
-        <Field label="Current status"><input name="status" maxLength={200} placeholder="Junior" defaultValue={details?.status} className={fieldStyle} /></Field>
-        <Field label="Home state"><input name="homeState" maxLength={200} defaultValue={details?.homeState ?? ""} className={fieldStyle} /></Field>
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4 max-sm:grid-cols-1">
+        <TextField label="School" name="school" maxLength={200} defaultValue={details?.school} />
+        <TextField label="Degree" name="major" maxLength={200} placeholder="BS Biology" defaultValue={details?.major} />
+        <TextField label="Current status" name="status" maxLength={200} placeholder="Junior" defaultValue={details?.status} />
+        <TextField label="Home state" name="homeState" maxLength={200} defaultValue={details?.homeState ?? ""} />
         {!details && (
           <>
-            <Field label="GPA"><input name="gpa" inputMode="decimal" placeholder="3.70" className={fieldStyle} /></Field>
-            <Field label="Graduation"><input name="graduation" placeholder="2027-05" className={fieldStyle} /></Field>
+            <TextField label="GPA" name="gpa" inputMode="decimal" placeholder="3.70" />
+            <TextField label="Graduation" name="graduation" placeholder="2027-05" />
           </>
         )}
       </div>

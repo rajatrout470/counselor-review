@@ -1,5 +1,5 @@
-import { fieldStyle } from "@/components/buttonStyles";
-import { DialogForm, Field } from "@/components/DialogForm";
+import { DialogForm } from "@/components/ui/DialogForm";
+import { TextField, TextAreaField } from "@/components/ui/Field";
 import type { Day, Student } from "@/data/types";
 import type { IssueField } from "@/logic/dataChecks";
 import { daysBetween, formatDay, toDate, toIsoDate, toWeekday } from "@/logic/dates";
@@ -113,27 +113,19 @@ export function EditForm({ form, student, now, onSave, onClose }: Props) {
         {student.name}{isPrep && `, interview on ${formatDay(interviewDay, now)}`}
       </p>
       {isWritten && (
-        <Field label={TEXT_LABELS[type]}>
-          <textarea name="text" rows={5} maxLength={5000} className={`${fieldStyle} py-2.5`} />
-        </Field>
+        <TextAreaField label={TEXT_LABELS[type]} name="text" rows={5} maxLength={5000} />
       )}
       {type === "value" && (
-        <Field label={VALUE_LABELS[form.field]} className="max-w-60">
-          <input name="text" inputMode={form.field === "status" ? "text" : "decimal"} autoComplete="off" className={fieldStyle} />
-        </Field>
+        <TextField label={VALUE_LABELS[form.field]} name="text" inputMode={form.field === "status" ? "text" : "decimal"} autoComplete="off" className="max-w-60" />
       )}
       {hasDate && !isPrep && (
-        <Field label={TEXT_LABELS[type]}>
-          <input name="text" maxLength={200} autoComplete="off" defaultValue={form.type === "task" ? form.title : undefined} className={fieldStyle} />
-        </Field>
+        <TextField label={TEXT_LABELS[type]} name="text" maxLength={200} autoComplete="off" defaultValue={form.type === "task" ? form.title : undefined} />
       )}
       {hasDate && (
         <div className="grid grid-cols-2 gap-3">
-          <Field label={type === "task" || type === "deadline" ? "Due date" : "Date"}>
-            <input name="date" type="date" min={toIsoDate(now)} defaultValue={toIsoDate(toDate(suggestedDay, now))} className={fieldStyle} />
-          </Field>
+          <TextField label={type === "task" || type === "deadline" ? "Due date" : "Date"} name="date" type="date" min={toIsoDate(now)} defaultValue={toIsoDate(toDate(suggestedDay, now))} />
           {type === "session" && (
-            <Field label="Time"><input name="time" type="time" defaultValue="15:00" className={fieldStyle} /></Field>
+            <TextField label="Time" name="time" type="time" defaultValue="15:00" />
           )}
         </div>
       )}
