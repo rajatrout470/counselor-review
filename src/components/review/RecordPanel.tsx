@@ -1,7 +1,9 @@
-import { buttonStyles } from "@/components/buttonStyles";
+import { Button } from "@/components/ui/Button";
+import { Section, Facts } from "@/components/ui/Section";
 import type { Activity, Student } from "@/data/types";
 import type { DataIssue, IssueField } from "@/logic/dataChecks";
 import { formatDay, formatMonth } from "@/logic/dates";
+import { firstName } from "@/logic/text";
 
 interface Props {
   student: Student;
@@ -11,7 +13,7 @@ interface Props {
   onEditField: (field: IssueField) => void;
 }
 
-/** Changed one at a time, so a corrected value can replace every one on file. */
+/** Changed one at a time, so a corrected value can replace every one on file. Problems are fixed in the list of things to do. */
 const EDITABLE: IssueField[] = ["graduation", "gpa", "mcat"];
 
 function describe(activity: Activity | null): string | null {
@@ -69,11 +71,7 @@ export function RecordPanel({ student, issues, now, onEditDetails, onEditField }
   ];
 
   return (
-    <section>
-      <div className="mb-1 flex items-center justify-between gap-4">
-        <h3 className="text-body font-semibold">Student record</h3>
-        <button type="button" className={buttonStyles.quiet} onClick={onEditDetails}>Edit details</button>
-      </div>
+    <Section title="Student record" action={<Button variant="quiet" onClick={onEditDetails}>Edit details</Button>}>
       <div className="flex flex-col gap-4">
         {groups.map(({ title, fields }) => (
           <div key={title} className="border-t border-line pt-3">
@@ -85,16 +83,16 @@ export function RecordPanel({ student, issues, now, onEditDetails, onEditField }
                   <dd className={`wrap-anywhere ${field && problems.has(field) ? "font-medium text-danger" : value ? "" : "text-muted"}`}>
                     {value || "Not recorded"}
                   </dd>
-                  {field && EDITABLE.includes(field) && (
+                  {field && EDITABLE.includes(field) && !problems.has(field) && (
                     <dd>
-                      <button
-                        type="button"
+                      <Button
                         aria-label={`Edit ${label}`}
-                        className="-my-2 min-h-9 cursor-pointer px-1 text-link underline-offset-4 hover:underline pointer-coarse:min-h-11"
+                        variant="quiet"
+                        className="-my-2"
                         onClick={() => onEditField(field)}
                       >
                         Edit
-                      </button>
+                      </Button>
                     </dd>
                   )}
                 </div>
@@ -103,27 +101,15 @@ export function RecordPanel({ student, issues, now, onEditDetails, onEditField }
           </div>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }
 
 /** What the student said on the intake form. Useful in a session and when reading an essay. */
 export function Quotes({ student }: { student: Student }) {
   const { helpWanted, goal, values } = student.answers;
-  const quotes = [["Wants help with", helpWanted], ["Goal", goal], ["Values", values]].filter(([, text]) => text);
+  const quotes = [["Wants help with", helpWanted], ["Goal", goal], ["Values", values]]
+    .filter((quote): quote is [string, string] => Boolean(quote[1]));
   if (quotes.length === 0) return null;
-
-  return (
-    <section>
-      <h3 className="mb-2.5 text-body font-semibold">In {student.name.split(" ")[0]}&apos;s words</h3>
-      <dl className="flex flex-col gap-3">
-        {quotes.map(([label, text]) => (
-          <div key={label}>
-            <dt className="text-meta text-muted">{label}</dt>
-            <dd>{text}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
+  return <Section title={`In ${firstName(student)}'s words`}><Facts items={quotes} /></Section>;
 }

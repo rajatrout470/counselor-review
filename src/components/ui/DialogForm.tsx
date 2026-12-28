@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { errorMessage } from "@/store/api";
-import { buttonStyles } from "./buttonStyles";
+import { Button } from "./Button";
 import { Dialog } from "./Dialog";
 
 interface Props {
@@ -51,22 +51,13 @@ export function DialogForm({ title, submitLabel, isDanger, isLong, footer, onSub
         {children}
         <p role="alert" className="font-medium text-danger empty:hidden">{error}</p>
         <div className="mt-1 flex flex-row-reverse justify-start gap-4">
-          <button type="submit" disabled={isSaving} className={isDanger ? buttonStyles.danger : buttonStyles.primary}>
+          <Button type="submit" disabled={isSaving} variant={isDanger ? "danger" : "primary"}>
             {isSaving ? "Saving…" : submitLabel}
-          </button>
-          <button type="button" className={buttonStyles.quiet} onClick={cancel}>Cancel</button>
+          </Button>
+          <Button variant="quiet" onClick={cancel}>Cancel</Button>
           {footer && <span className="mr-auto">{footer}</span>}
         </div>
       </form>
     </Dialog>
-  );
-}
-
-export function Field({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
-  return (
-    <label className={`flex min-w-0 flex-col gap-1 text-meta text-soft ${className}`}>
-      {label}
-      {children}
-    </label>
   );
 }

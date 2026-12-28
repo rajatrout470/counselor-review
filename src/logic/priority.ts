@@ -63,6 +63,12 @@ export function lastPrepDay(interviewDay: Day): Day {
   return Math.max(interviewDay - 1, 0);
 }
 
+/** Whether to suggest any session. Booking interview prep fixes this too, so that comes first. */
+export function asksForSession({ reasons }: Priority): boolean {
+  const has = (kind: ReasonKind) => reasons.some((r) => r.kind === kind);
+  return has("no-session") && !has("interview");
+}
+
 export function getPriority(student: Student, today: Date): Priority {
   const reasons: Reason[] = [];
 

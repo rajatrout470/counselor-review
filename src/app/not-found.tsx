@@ -1,12 +1,11 @@
-import Link from "next/link";
-import { buttonStyles } from "@/components/buttonStyles";
-import { Message } from "@/components/Message";
+import { ButtonLink } from "@/components/ui/Button";
+import { Message } from "@/components/ui/Message";
 
 export default function NotFound() {
   return (
     <main className="flex flex-1">
       <Message title="Page not found" text="This page doesn't exist or has moved.">
-        <Link href="/" className={buttonStyles.primary}>Go to overview</Link>
+        <ButtonLink href="/" variant="primary">Go to overview</ButtonLink>
       </Message>
     </main>
   );

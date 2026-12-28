@@ -1,6 +1,8 @@
 "use client";
 
 import { useId, useLayoutEffect, useRef } from "react";
+import { Title } from "./Heading";
+import { cardStyle } from "./styles";
 
 interface Props {
   title: string;
@@ -30,9 +32,9 @@ export function Dialog({ title, isWide, onClose, children }: Props) {
         event.preventDefault();
         onClose();
       }}
-      className={`${isWide ? "w-[min(760px,calc(100vw-24px))]" : "w-[min(520px,calc(100vw-24px))]"} m-auto max-h-[calc(100dvh-24px)] overflow-y-auto rounded-card bg-card p-7 max-md:p-5 text-ink backdrop:bg-[#171a18]/50`}
+      className={`${isWide ? "w-[min(760px,calc(100vw-24px))]" : "w-[min(520px,calc(100vw-24px))]"} m-auto max-h-[calc(100dvh-24px)] overflow-y-auto text-ink ${cardStyle} backdrop:bg-scrim`}
     >
-      <h2 id={titleId} className="mb-4 text-title font-medium">{title}</h2>
+      <Title as="h2" id={titleId} className="mb-4">{title}</Title>
       {children}
     </dialog>
   );

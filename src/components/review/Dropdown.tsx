@@ -1,10 +1,14 @@
 import { useId, useRef, useState, type ReactNode } from "react";
-import { buttonStyles } from "@/components/buttonStyles";
-import { Icon } from "@/components/Icon";
+import { Button } from "@/components/ui/Button";
+import { Heading } from "@/components/ui/Heading";
+import { Icon } from "@/components/ui/Icon";
 
-/** Always at the right edge, so every arrow on the tab lines up. */
+/**
+ * Always at the right edge, so every arrow on the tab lines up. Clicks go
+ * through it: once rotated it sits above the bar's button and would block it.
+ */
 function Arrow({ isOpen }: { isOpen: boolean }) {
-  return <Icon name="down" className={`size-5 text-muted ${isOpen ? "rotate-180" : ""}`} />;
+  return <Icon name="down" className={`pointer-events-none text-muted ${isOpen ? "rotate-180" : ""}`} />;
 }
 
 interface SectionProps {
@@ -24,31 +28,31 @@ export function DropdownSection({ title, summary, addLabel, onAdd, children }: S
   return (
     <section>
       {/* The heading's button covers the whole bar, except where "Add" sits on top of it. */}
-      <div className="relative -mx-3 flex items-center gap-4 rounded-row px-3 py-2 hover:bg-hover">
+      <div className="relative -mx-3 flex items-center rounded-row px-3 py-2 hover:bg-hover">
         <div className="min-w-0 flex-1">
-          <h3 className="text-heading font-medium">
-            <button
-              type="button"
+          <Heading as="h3">
+            <Button
+              variant="plain"
               aria-expanded={isOpen}
               aria-controls={id}
-              className="cursor-pointer text-left outline-none after:absolute after:inset-0 after:rounded-row focus-visible:after:outline-2 focus-visible:after:outline-link"
+              className="text-left outline-none after:absolute after:inset-0 after:rounded-row focus-visible:after:outline-2 focus-visible:after:outline-link"
               onClick={() => setIsOpen(!isOpen)}
             >
               {title}
-            </button>
-          </h3>
+            </Button>
+          </Heading>
           <p className="text-muted">{summary}</p>
         </div>
-        <button
-          type="button"
-          className={`${buttonStyles.quiet} relative`}
+        <Button
+          variant="quiet"
+          className="relative -my-2 self-stretch rounded-row! px-4"
           onClick={() => {
             setIsOpen(true);
             onAdd();
           }}
         >
           {addLabel}
-        </button>
+        </Button>
         <Arrow isOpen={isOpen} />
       </div>
       <div id={id} hidden={!isOpen} className="pt-1.5">{children}</div>
@@ -62,7 +66,8 @@ interface RowProps {
   /** Shown even when closed. */
   problem?: string | null;
   editLabel: string;
-  onEdit: () => void;
+  /** Leave out when it is already offered in the list of things to do. */
+  onEdit?: () => void;
   children: ReactNode;
 }
 
@@ -80,12 +85,12 @@ export function DropdownRow({ title, detail, problem, editLabel, onEdit, childre
 
   return (
     <li className="border-t border-line">
-      <button
+      <Button
+        variant="plain"
         ref={header}
-        type="button"
         aria-expanded={isOpen}
         aria-controls={id}
-        className="-mx-3 flex w-[calc(100%+1.5rem)] cursor-pointer items-center gap-4 rounded-row px-3 py-3 text-left -outline-offset-2 hover:bg-hover"
+        className="-mx-3 flex w-[calc(100%+1.5rem)] items-center gap-4 rounded-row px-3 py-3 text-left -outline-offset-2 hover:bg-hover"
         onClick={() => setIsOpen(!isOpen)}
       >
         <span className="min-w-0 flex-1">
@@ -94,13 +99,13 @@ export function DropdownRow({ title, detail, problem, editLabel, onEdit, childre
           {problem && <span className="block text-meta font-medium text-danger">{problem}</span>}
         </span>
         <Arrow isOpen={isOpen} />
-      </button>
+      </Button>
       <div id={id} hidden={!isOpen} className="pt-2 pb-5">
         {/* About 70 characters a line, which is comfortable for a long essay. */}
         <div className="flex max-w-[600px] flex-col gap-4 whitespace-pre-wrap text-ink wrap-anywhere">{children}</div>
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-          <button type="button" aria-label={`${editLabel}: ${title}`} className={buttonStyles.secondary} onClick={onEdit}>{editLabel}</button>
-          <button type="button" aria-label={`Close ${title}`} className={buttonStyles.quiet} onClick={close}>Close</button>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {onEdit && <Button aria-label={`${editLabel}: ${title}`} variant="secondary" onClick={onEdit}>{editLabel}</Button>}
+          <Button aria-label={`Close ${title}`} variant="quiet" onClick={close}>Close</Button>
         </div>
       </div>
     </li>

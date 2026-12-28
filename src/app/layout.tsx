@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import { Suspense } from "react";
-import { Toaster } from "@/components/Toaster";
+import { Toaster } from "@/components/ui/Toaster";
 import { TopBar, TopBarFrame } from "@/components/TopBar";
 import { THEME_SCRIPT } from "@/store/themeScript";
 import "./globals.css";

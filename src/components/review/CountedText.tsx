@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { fieldStyle } from "@/components/buttonStyles";
-import { Field } from "@/components/DialogForm";
+import { TextAreaField } from "@/components/ui/Field";
+import { count } from "@/logic/text";
 
 interface Props {
   name: string;
@@ -17,17 +17,15 @@ export function CountedText({ name, label, rows, limit, defaultValue }: Props) {
   const over = length - limit;
   return (
     <div>
-      <Field label={label}>
-        <textarea
-          name={name}
-          rows={rows}
-          defaultValue={defaultValue}
-          onChange={(event) => setLength(event.target.value.trim().length)}
-          className={`${fieldStyle} py-2.5`}
-        />
-      </Field>
+      <TextAreaField
+        label={label}
+        name={name}
+        rows={rows}
+        defaultValue={defaultValue}
+        onChange={(event) => setLength(event.target.value.trim().length)}
+      />
       <p className={`mt-1 text-meta ${over > 0 ? "font-medium text-danger" : "text-muted"}`}>
-        {length.toLocaleString("en-US")} of {limit.toLocaleString("en-US")} characters{over > 0 && `, ${over.toLocaleString("en-US")} over`}
+        {length.toLocaleString("en-US")} of {count(limit, "character")}{over > 0 && `, ${over.toLocaleString("en-US")} over`}
       </p>
     </div>
   );

@@ -1,16 +1,17 @@
-import Link from "next/link";
 import { useState } from "react";
-import { buttonStyles } from "@/components/buttonStyles";
-import { Icon } from "@/components/Icon";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { Panel, panelRowStyle, Section, Empty, Facts } from "@/components/ui/Section";
 import type { Essay, WorkActivity } from "@/data/types";
 import { checkActivity, checkApplication, checkEssay, ESSAY_STATUS_LABELS, getRules, type Rules } from "@/logic/application";
 import type { CaseloadEntry } from "@/logic/caseload";
+import { count, firstName } from "@/logic/text";
 import { changes, type Change } from "@/store/api";
 import { ActivityForm } from "./ActivityForm";
 import { DropdownRow, DropdownSection } from "./Dropdown";
 import type { OpenForm } from "./EditForm";
 import { EssayForm } from "./EssayForm";
-import { Columns, emptyStyle, Panel, panelRowStyle } from "./Layout";
+import { Columns } from "./Layout";
 import { Quotes } from "./RecordPanel";
 
 interface Props {
@@ -25,10 +26,6 @@ interface Props {
 
 type Open = { essay: Essay | null } | { activity: WorkActivity | null } | null;
 
-function count(value: number, one: string, many = `${one}s`): string {
-  return `${value} ${value === 1 ? one : many}`;
-}
-
 /** The student's essays and activities, and what is left before they can submit. */
 export function ApplicationView({ entry, isSaving, onSave, onSaveNow, onOpenForm }: Props) {
   const { student, issues } = entry;
@@ -37,8 +34,11 @@ export function ApplicationView({ entry, isSaving, onSave, onSaveNow, onOpenForm
   const rules = getRules(student);
   const isWriting = student.stage === "mcat-prep" || student.stage === "essays";
   const checks = checkApplication(student, issues);
+  const toRead = new Set(isWriting ? checks.filter((c) => c.next === "read").map((c) => c.title) : []);
+  /** Already on the list of what they owe, so there is no need to ask again. */
+  const isAsked = (request?: string) => student.tasks.some((t) => !t.done && t.title === request);
   const left = checks.filter((c) => !c.isDone).length;
-  const firstName = student.name.split(" ")[0];
+  const first = firstName(student);
   const hasExperience = Object.values(student.experience).some(Boolean);
 
   return (
@@ -51,7 +51,7 @@ export function ApplicationView({ entry, isSaving, onSave, onSaveNow, onOpenForm
       }
     >
       {isWriting ? (
-        <Panel title={left === 0 ? `${firstName} is ready to submit` : `${count(left, "thing")} left before ${firstName} can submit`}>
+        <Panel title={left === 0 ? `${first} is ready to submit` : `${count(left, "thing")} left before ${first} can submit`}>
           <ul>
             {checks.map(({ key, title, detail, isDone, request, next }) => (
               <li key={key} className={`${panelRowStyle} flex items-center gap-3`}>
@@ -60,25 +60,25 @@ export function ApplicationView({ entry, isSaving, onSave, onSaveNow, onOpenForm
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium"><span className="sr-only">{isDone ? "Done: " : "To do: "}</span>{title}</p>
-                  <p className="text-meta text-soft">{detail}</p>
+                  <p className="text-meta text-soft">{detail}{isAsked(request) && ". You've asked for this"}</p>
                 </div>
-                {request && (
-                  <button type="button" aria-label={`Ask for: ${request}`} className={`${buttonStyles.secondary} bg-card`} onClick={() => onOpenForm({ type: "task", title: request })}>
-                    Ask {firstName}
-                  </button>
+                {request && !isAsked(request) && (
+                  <Button aria-label={`Ask for: ${request}`} variant="secondary" onClick={() => onOpenForm({ type: "task", title: request })}>
+                    Ask {first}
+                  </Button>
                 )}
                 {next === "read" && (
-                  <button type="button" aria-label={`Read ${title}`} className={`${buttonStyles.secondary} bg-card`} onClick={() => setOpen({ essay: essays.find((e) => e.title === title) ?? null })}>
+                  <Button aria-label={`Read ${title}`} variant="secondary" onClick={() => setOpen({ essay: essays.find((e) => e.title === title) ?? null })}>
                     Read draft
-                  </button>
+                  </Button>
                 )}
-                {next === "record" && <Link href={`/review/${student.id}`} replace className={`${buttonStyles.secondary} bg-card`}>Fix this</Link>}
+                {next === "record" && <ButtonLink href={`/review/${student.id}`} replace variant="secondary">Fix this</ButtonLink>}
               </li>
             ))}
           </ul>
         </Panel>
       ) : (
-        <Panel title={`${firstName} has submitted`} hint="Add secondary essays and update letters below as schools ask for them." />
+        <Panel title={`${first} has submitted`} hint="Add secondary essays and update letters below as schools ask for them." />
       )}
 
       <DropdownSection
@@ -88,17 +88,17 @@ export function ApplicationView({ entry, isSaving, onSave, onSaveNow, onOpenForm
         onAdd={() => setOpen({ essay: null })}
       >
         {essays.length === 0 && (
-          <p className={emptyStyle}>Add an essay to paste a draft, check its length and leave feedback.</p>
+          <Empty>Add an essay to paste a draft, check its length and leave feedback.</Empty>
         )}
         <ul>
           {essays.map((essay) => (
             <DropdownRow
               key={essay.id}
               title={essay.title}
-              detail={`${ESSAY_STATUS_LABELS[essay.status]}, ${essay.text.length.toLocaleString("en-US")} of ${essay.limit.toLocaleString("en-US")} characters`}
+              detail={`${ESSAY_STATUS_LABELS[essay.status]}, ${essay.text.length.toLocaleString("en-US")} of ${count(essay.limit, "character")}`}
               problem={checkEssay(essay)}
               editLabel="Edit or give feedback"
-              onEdit={() => setOpen({ essay })}
+              onEdit={toRead.has(essay.title) ? undefined : () => setOpen({ essay })}
             >
               <p>{essay.text || "No draft yet."}</p>
               {essay.feedback && <p><span className="font-medium text-ink">Your feedback:</span> {essay.feedback}</p>}
@@ -117,18 +117,17 @@ export function ApplicationView({ entry, isSaving, onSave, onSaveNow, onOpenForm
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-3">
             <p className="min-w-0 flex-[1_1_260px] text-muted">
               {hasExperience
-                ? `Start with the jobs, research and volunteering already on ${firstName}'s record.`
+                ? `Start with the jobs, research and volunteering already on ${first}'s record.`
                 : "Add jobs, volunteering, research and awards."}
             </p>
             {hasExperience && (
-              <button
-                type="button"
+              <Button
                 disabled={isSaving}
-                className={buttonStyles.secondary}
+                variant="secondary"
                 onClick={() => onSaveNow("Copied from the record.", changes.activitiesFromRecord())}
               >
                 Copy from record
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -139,7 +138,7 @@ export function ApplicationView({ entry, isSaving, onSave, onSaveNow, onOpenForm
               title={activity.name}
               detail={[
                 activity.type,
-                activity.hours && `${activity.hours.toLocaleString("en-US")} hours`,
+                activity.hours && count(activity.hours, "hour"),
                 activity.isMeaningful && rules.maxMeaningful > 0 && "most meaningful",
               ].filter(Boolean).join(", ")}
               problem={checkActivity(activity, rules).join(". ")}
@@ -162,24 +161,12 @@ export function ApplicationView({ entry, isSaving, onSave, onSaveNow, onOpenForm
 
 /** What the application service accepts, to check a draft against. */
 function Limits({ rules }: { rules: Rules }) {
-  const characters = (value: number) => `${value.toLocaleString("en-US")} characters`;
-  const limits = [
-    ...rules.essays.map((e) => [e.title, characters(e.limit)]),
+  const characters = (value: number) => count(value, "character");
+  const limits: [string, string][] = [
+    ...rules.essays.map((e): [string, string] => [e.title, characters(e.limit)]),
     ["Activities", Number.isFinite(rules.maxActivities) ? `Up to ${rules.maxActivities}` : "Any number"],
     ["Each activity", characters(rules.descriptionLimit)],
-    ...(rules.maxMeaningful > 0 ? [["Most meaningful", `Up to ${rules.maxMeaningful}, with ${characters(rules.meaningfulLimit)} more each`]] : []),
+    ...(rules.maxMeaningful > 0 ? [["Most meaningful", `Up to ${rules.maxMeaningful}, with ${characters(rules.meaningfulLimit)} more each`] as [string, string]] : []),
   ];
-  return (
-    <section>
-      <h3 className="mb-2.5 text-body font-semibold">{rules.service} limits</h3>
-      <dl className="flex flex-col gap-3">
-        {limits.map(([label, value]) => (
-          <div key={label}>
-            <dt className="text-meta text-muted">{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
+  return <Section title={`${rules.service} limits`}><Facts items={limits} /></Section>;
 }

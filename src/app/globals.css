@@ -84,6 +84,13 @@
   --color-action-hover: var(--action-hover);
   --color-on-action: var(--on-action);
 
+  /* The same in both themes, because white text sits on them. */
+  --color-inverse: #20231f;
+  --color-inverse-link: #b9dcae;
+  --color-danger-fill: #b93620;
+  --color-danger-deep: #9c2b18;
+  --color-scrim: rgb(23 26 24 / 0.5);
+
   --color-now: #dd4b45;
   --color-week: #e0a021;
   --color-track: #6f9a63;
@@ -100,6 +107,14 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-link);
   outline-offset: 2px;
+}
+
+/* The height of anything pressed or typed in: 40px with a mouse, 44px with a finger. */
+@utility min-h-control {
+  min-height: 40px;
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
 }
 
 /* The browser's own arrow sits too close to the edge. This grey suits both themes. */

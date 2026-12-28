@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { buttonStyles } from "@/components/buttonStyles";
-import { DialogForm } from "@/components/DialogForm";
-import { Icon } from "@/components/Icon";
 import { StudentForm } from "@/components/StudentForm";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { DialogForm } from "@/components/ui/DialogForm";
+import { Title } from "@/components/ui/Heading";
+import { Icon } from "@/components/ui/Icon";
 import type { SavedStudent } from "@/data/types";
 import { GROUP_LABELS, STAGE_LABELS, type CaseloadEntry } from "@/logic/caseload";
 import { getDetails } from "@/logic/edits";
-import { getPriority } from "@/logic/priority";
+import { asksForSession, getPriority } from "@/logic/priority";
+import { count, firstName } from "@/logic/text";
 import { changes, errorMessage, type Change } from "@/store/api";
 import { changeStudent, removeStudent, setReviewed, undoChange } from "@/store/caseloadStore";
 import { showToast } from "@/store/toast";
@@ -24,9 +26,10 @@ import { useReview } from "./ReviewContext";
 import { SessionLog } from "./SessionLog";
 import { TaskList } from "./TaskList";
 
-/** The most urgent student in the list who hasn't been reviewed yet. */
+/** The next student down the list who isn't reviewed, then back round to anyone skipped. */
 function findNext(visible: CaseloadEntry[], currentId: string, reviewed: ReadonlySet<string>) {
-  return visible.find(({ student }) => student.id !== currentId && !reviewed.has(student.id));
+  const position = visible.findIndex(({ student }) => student.id === currentId);
+  return [...visible.slice(position + 1), ...visible.slice(0, Math.max(position, 0))].find(({ student }) => !reviewed.has(student.id));
 }
 
 interface DetailProps {
@@ -47,16 +50,17 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
   const [form, setForm] = useState<OpenForm | "details" | "delete" | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const actionHeading = useRef<HTMLHeadingElement>(null);
-  const nameHeading = useRef<HTMLHeadingElement>(null);
 
   const isReviewed = reviewed.has(student.id);
   const next = findNext(visible, student.id, reviewed);
   const { degree, reapplicant, cycle } = student.goals;
-  const firstName = student.name.split(" ")[0];
+  const first = firstName(student);
+  // Each thing is acted on in one place, so the lists leave out what is already at the top.
+  const flagged = new Set(priority.reasons.flatMap((r) => r.itemId ?? []));
   const drafts = student.essays.filter((e) => e.status === "review").length;
   const tabs = [
     { key: "week", label: "This week", href: `/review/${student.id}` },
-    { key: "application", label: drafts ? `Application, ${drafts} ${drafts === 1 ? "draft" : "drafts"} to read` : "Application", href: `/review/${student.id}/application` },
+    { key: "application", label: drafts ? `Application, ${count(drafts, "draft")} to read` : "Application", href: `/review/${student.id}/application` },
   ];
 
   async function undo(changed: SavedStudent) {
@@ -72,7 +76,7 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
   async function save(message: string, change: Change) {
     const changed = await changeStudent(student.id, change);
     const group = getPriority(changed, now).group;
-    const moved = group === priority.group ? "" : ` ${firstName} moves to "${GROUP_LABELS[group]}".`;
+    const moved = group === priority.group ? "" : ` ${first} moves to "${GROUP_LABELS[group]}".`;
     showToast({ message: message + moved, undo: () => void undo(changed) });
   }
 
@@ -93,29 +97,32 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
     });
   }
 
-  function finishReview() {
-    if (!isReviewed) {
-      setReviewed([student.id], true);
-      showToast({ message: `${student.name} reviewed.`, undo: () => setReviewed([student.id], false) });
-    }
-    if (next) router.push(`/review/${next.student.id}`);
+  function toggleReviewed() {
+    setReviewed([student.id], !isReviewed);
+    showToast({
+      message: `${student.name} ${isReviewed ? "marked as not reviewed" : "reviewed"}.`,
+      undo: () => setReviewed([student.id], isReviewed),
+    });
   }
 
-  function unreview() {
-    setReviewed([student.id], false);
-    showToast({ message: `${student.name} marked as not reviewed.`, undo: () => setReviewed([student.id], true) });
-    // This button is about to go, so give keyboard focus somewhere to land.
-    nameHeading.current?.focus();
-  }
-
+  // Fills in once pressed, like a checkbox, so a glance shows who is done.
   const reviewButtons = (
-    <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-1 max-lg:justify-between">
-      {isReviewed && !next && <p className="text-muted">Everyone in this list is reviewed.</p>}
-      {isReviewed && <button type="button" className={buttonStyles.quiet} onClick={unreview}>Mark as not reviewed</button>}
-      {(next || !isReviewed) && (
-        <button type="button" className={`${buttonStyles.primary} max-lg:flex-1`} onClick={finishReview}>
-          {!next ? "Mark reviewed" : isReviewed ? "Next student" : "Mark reviewed, next student"}
-        </button>
+    <div className="flex flex-wrap items-center justify-end gap-2">
+      {isReviewed && !next && <p className="mr-3 text-muted max-lg:mr-0 max-lg:w-full">Everyone in this list is reviewed.</p>}
+      <Button
+        aria-label={isReviewed ? "Reviewed. Mark as not reviewed" : undefined}
+        title={isReviewed ? "Mark as not reviewed" : undefined}
+        variant={isReviewed ? "primary" : "secondary"}
+        className="gap-1.5 max-lg:flex-1 max-lg:px-3"
+        onClick={toggleReviewed}
+      >
+        {isReviewed && <Icon name="check" />}
+        {isReviewed ? "Reviewed" : "Mark reviewed"}
+      </Button>
+      {next && (
+        <ButtonLink href={`/review/${next.student.id}`} variant="secondary" className="max-lg:flex-1 max-lg:px-3">
+          Next student
+        </ButtonLink>
       )}
     </div>
   );
@@ -123,13 +130,10 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
   return (
     <main className="flex flex-col rounded-card bg-card lg:h-full lg:overflow-hidden">
       {/* Stays put on wide screens, so finishing a review never needs scrolling back. */}
-      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 pt-3 pb-4 md:px-8 lg:h-23 lg:flex-none lg:flex-nowrap lg:py-0">
-        <Link href="/review" className={`${buttonStyles.quiet} w-full justify-start lg:hidden`}>Back to list</Link>
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 pt-3 pb-4 md:px-8 lg:h-20 lg:flex-none lg:flex-nowrap lg:py-0">
+        <ButtonLink href="/review" variant="quiet" className="w-full justify-start lg:hidden">Back to list</ButtonLink>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline gap-x-3">
-            <h2 ref={nameHeading} tabIndex={-1} className="text-title font-medium outline-none">{student.name}</h2>
-            {isReviewed && <p className="flex items-center gap-1 text-meta font-medium text-link"><Icon name="check" />Reviewed this week</p>}
-          </div>
+          <Title as="h2">{student.name}</Title>
           <p className="text-muted lg:truncate">
             {STAGE_LABELS[student.stage]}, {degree} {reapplicant ? "re-applicant" : "first-time applicant"} for {cycle}{student.pronouns && ` (${student.pronouns})`}
           </p>
@@ -144,7 +148,7 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
             href={href}
             replace
             aria-current={view === key ? "page" : undefined}
-            className={`-mb-px flex min-h-10 items-center border-b-2 pointer-coarse:min-h-11 ${view === key ? "border-brand font-medium" : "border-transparent text-soft hover:text-ink"}`}
+            className={`-mb-px flex min-h-control items-center border-b-2 ${view === key ? "border-brand font-medium" : "border-transparent text-soft hover:text-ink"}`}
           >
             {label}
           </Link>
@@ -166,15 +170,15 @@ function Detail({ entry, view }: DetailProps & { entry: CaseloadEntry }) {
                   onEditDetails={() => setForm("details")}
                   onEditField={(field) => setForm({ type: "value", field })}
                 />
-                <button type="button" className={`${buttonStyles.quietDanger} self-start`} onClick={() => setForm("delete")}>
+                <Button variant="quietDanger" className="self-start" onClick={() => setForm("delete")}>
                   Delete student
-                </button>
+                </Button>
               </>
             }
           >
             <ActionList entry={entry} headingRef={actionHeading} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
-            <DateList student={student} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
-            <TaskList student={student} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
+            <DateList student={student} flagged={flagged} canAddSession={!asksForSession(priority)} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
+            <TaskList student={student} flagged={flagged} now={now} isSaving={isSaving} onChange={saveNow} onOpenForm={setForm} />
             <SessionLog student={student} now={now} onOpenForm={setForm} />
           </Columns>
         )}

@@ -16,6 +16,7 @@ export const STAGE_LABELS: Record<Stage, string> = {
   interviewing: "Interviewing",
   decision: "Decision",
 };
+export const STAGE_FILTERS = { all: "All stages", ...STAGE_LABELS };
 
 /** Ignores case and accents, so "tomas" finds Tomás. */
 function simplify(text: string): string {

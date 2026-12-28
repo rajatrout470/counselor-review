@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { checkboxStyle } from "@/components/buttonStyles";
-import { cellStyle, headerCellStyle, rowLinkStyle, rowStyle, tableStyle } from "@/components/tableStyles";
+import { Checkbox } from "@/components/ui/Field";
+import { Empty } from "@/components/ui/Section";
+import { cellStyle, headerCellStyle, rowLinkStyle, rowStyle, tableStyle } from "@/components/ui/styles";
 import { STAGE_LABELS, type CaseloadEntry } from "@/logic/caseload";
 import { formatDay } from "@/logic/dates";
 
@@ -24,7 +25,7 @@ function joinReasons(reasons: string[]): string {
 
 /** Most urgent first. */
 export function StudentList({ title, entries, showIssues, reviewed, onToggleReviewed, today }: Props) {
-  if (entries.length === 0) return <p className="px-1 py-8 text-muted">No students in this group.</p>;
+  if (entries.length === 0) return <div className="mt-3"><Empty>No students in this group.</Empty></div>;
 
   return (
     <table className={`${tableStyle} mt-2`}>
@@ -54,12 +55,10 @@ export function StudentList({ title, entries, showIssues, reviewed, onToggleRevi
               <td className={`${cellStyle} w-px pr-0!`}>
                 {/* Sits above the link that covers the row, with room to hit it. */}
                 <label className="relative z-1 -my-3 flex cursor-pointer py-3.5 pr-4">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     aria-label={`${student.name} reviewed`}
                     checked={isReviewed}
                     onChange={() => onToggleReviewed(student.id)}
-                    className={checkboxStyle}
                   />
                 </label>
               </td>

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Icon } from "@/components/Icon";
+import { Icon } from "./Icon";
 import { dismissToast, useToast, type Toast } from "@/store/toast";
+import { Button } from "./Button";
 
 const VISIBLE_MS = 8000;
 
@@ -29,7 +30,7 @@ function ToastCard({ toast }: { toast: Toast }) {
     return () => clearTimeout(timer);
   }, [isHeld, toast.isError]);
 
-  const button = "min-h-9 cursor-pointer pointer-coarse:min-h-11 rounded-full px-3 font-medium hover:bg-white/15 focus-visible:outline-white";
+  const button = "min-h-control rounded-full px-3 font-medium hover:bg-white/15 focus-visible:outline-white";
   return (
     <div
       onMouseEnter={() => setIsHeld(true)}
@@ -37,23 +38,23 @@ function ToastCard({ toast }: { toast: Toast }) {
       onFocus={() => setIsHeld(true)}
       onBlur={() => setIsHeld(false)}
       className={`pointer-events-auto flex max-w-xl items-center gap-2 rounded-full py-1 pr-1 pl-5 text-white shadow-overlay ${
-        toast.isError ? "bg-[#9c2b18]" : "bg-[#20231f]"
+        toast.isError ? "bg-danger-deep" : "bg-inverse"
       }`}
     >
       <p className="py-2">{toast.message}</p>
       {toast.undo && (
-        <button
-          type="button"
-          className={`${button} text-[#b9dcae]`}
+        <Button
+          variant="plain"
+          className={`${button} text-inverse-link`}
           onClick={() => {
             dismissToast();
             toast.undo?.();
           }}
         >
           Undo
-        </button>
+        </Button>
       )}
-      <button type="button" aria-label="Dismiss" className={button} onClick={dismissToast}><Icon name="close" /></button>
+      <Button variant="plain" aria-label="Dismiss" className={button} onClick={dismissToast}><Icon name="close" /></Button>
     </div>
   );
 }

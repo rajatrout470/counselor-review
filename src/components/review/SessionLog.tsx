@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { buttonStyles } from "@/components/buttonStyles";
+import { Button } from "@/components/ui/Button";
+import { Section, Empty } from "@/components/ui/Section";
 import type { LogEntry, Student } from "@/data/types";
-import { formatDay } from "@/logic/dates";
+import { nameDay } from "@/logic/dates";
 import type { OpenForm } from "./EditForm";
-import { DatedRow, emptyStyle, Section } from "./Layout";
+import { DatedRow } from "./Layout";
 
 interface Props {
   student: Student;
@@ -24,12 +25,12 @@ export function SessionLog({ student, now, onOpenForm }: Props) {
   return (
     <Section
       title="Past sessions and notes"
-      action={<button type="button" className={buttonStyles.quiet} onClick={() => onOpenForm({ type: "note" })}>Add note</button>}
+      action={<Button variant="quiet" onClick={() => onOpenForm({ type: "note" })}>Add note</Button>}
     >
-      {log.length === 0 && <p className={emptyStyle}>Nothing here yet.</p>}
+      {log.length === 0 && <Empty>Nothing here yet.</Empty>}
       <ul>
         {(showsAll ? log : log.slice(0, SHOWN)).map((entry, index) => (
-          <DatedRow key={log.length - index} date={entry.day === 0 ? "Today" : formatDay(entry.day, now)}>
+          <DatedRow key={log.length - index} date={nameDay(entry.day, now)}>
             <div>
               <p className="font-medium">{KIND_LABELS[entry.kind]}</p>
               <p className="whitespace-pre-line text-soft wrap-anywhere">{entry.text}</p>
@@ -38,9 +39,9 @@ export function SessionLog({ student, now, onOpenForm }: Props) {
         ))}
       </ul>
       {older > 0 && (
-        <button type="button" aria-expanded={showsAll} className={buttonStyles.quiet} onClick={() => setShowsAll(!showsAll)}>
+        <Button aria-expanded={showsAll} variant="quiet" onClick={() => setShowsAll(!showsAll)}>
           {showsAll ? "Show fewer" : `Show ${older} older`}
-        </button>
+        </Button>
       )}
     </Section>
   );

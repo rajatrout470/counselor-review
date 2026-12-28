@@ -11,7 +11,7 @@ Every visitor gets their own copy of 35 fictional students, so change anything y
 A counselor has about 20 minutes a week for 30 to 40 students, so the app does the sorting:
 
 1. **Overview** says how many students need attention now, and why.
-2. **Review** goes through them in order. Each problem has a button that fixes it, and "Mark reviewed, next student" moves on.
+2. **Review** goes through them in order. Each problem has a button that fixes it, "Mark reviewed" ticks the student off (press it again to undo), and "Next student" moves on.
 3. **Application**, a tab beside each student, holds their essays and activities and shows what is left before they can submit.
 4. **Students** finds anyone by name, school or stage.
 
@@ -82,10 +82,20 @@ Serve the site over HTTPS anywhere but your own computer. The host must pass on 
 
 ## Design
 
-Colours, text sizes, corners and the one shadow are named in `src/app/globals.css`, with a light and a dark value for each colour. Buttons, fields and tables share the classes in `src/components/buttonStyles.ts` and `tableStyles.ts`. Use those names instead of raw values.
+Every screen is built from one set of parts, so the same thing always looks and behaves the same.
 
+| Layer | Where | What it holds |
+|---|---|---|
+| Tokens | `src/app/globals.css` | Colours for light and dark, four text sizes, three corners, one shadow, one control height |
+| Components | `src/components/ui` | `Button`, `Field` (inputs, selects, checkboxes), `Heading`, `Section`, `Dialog`, `Progress`, `Icon` and more |
+| Shared styles | `src/components/ui/styles.ts` | Pages, cards, menus, list links and tables |
+
+Screens use these instead of plain `<button>`, `<input>` or `<select>` tags, raw colours or other text sizes. `npm run lint` fails if they don't.
+
+- Buttons and fields are 40px tall with a mouse and 44px with a finger. Text comes in two weights and icons in one size.
 - One white card per job, on a flat ground. Inside a card, use hairlines and space, not more boxes.
 - Sage green marks where you are and what you can act on. Red is for late or wrong. Coloured dots show a student's status, and only in lists that mix statuses or head a group.
+- Each thing is done in one place. What is in the list of things to do is not repeated, or ticked off, further down the page.
 - One main button per screen, for what the counselor came to do.
 - Use words before icons, and only show numbers the app really has.
 

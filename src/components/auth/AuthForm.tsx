@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { buttonStyles, fieldStyle } from "@/components/buttonStyles";
-import { Field } from "@/components/DialogForm";
 import { Logo } from "@/components/Logo";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { TextField } from "@/components/ui/Field";
+import { Title } from "@/components/ui/Heading";
+import { cardStyle } from "@/components/ui/styles";
 import { callApi, errorMessage } from "@/store/api";
 
 const TEXT = {
@@ -42,40 +43,39 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   }
 
   return (
-    <main className="mx-auto my-auto w-[calc(100%-24px)] max-w-[420px] rounded-card bg-card p-9 max-md:p-6">
+    <main className={`mx-auto my-auto w-[calc(100%-24px)] max-w-[420px] ${cardStyle}`}>
       <Logo />
-      <h1 className="mt-8 text-title font-medium">{text.title}</h1>
+      <Title className="mt-8">{text.title}</Title>
       <p className="mt-1 mb-6 text-muted">{text.intro}</p>
       <form method="post" onSubmit={submit} noValidate className="flex flex-col gap-4">
         {mode === "signup" && (
-          <Field label="Your name"><input name="name" autoComplete="name" maxLength={100} className={fieldStyle} /></Field>
+          <TextField label="Your name" name="name" autoComplete="name" maxLength={100} />
         )}
-        <Field label="Email"><input name="email" type="email" autoComplete="email" className={fieldStyle} /></Field>
+        <TextField label="Email" name="email" type="email" autoComplete="email" />
         <div className="relative">
-          <Field label={mode === "signup" ? "Password, at least 8 characters" : "Password"}>
-            <input
-              name="password"
-              type={showPassword ? "text" : "password"}
-              autoComplete={mode === "signup" ? "new-password" : "current-password"}
-              className={`${fieldStyle} pr-18`}
-            />
-          </Field>
-          <button
-            type="button"
+          <TextField
+            label={mode === "signup" ? "Password, at least 8 characters" : "Password"}
+            name="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete={mode === "signup" ? "new-password" : "current-password"}
+            className="pr-18"
+          />
+          <Button
+            variant="quiet"
             aria-label={showPassword ? "Hide password" : "Show password"}
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-1 bottom-0 pointer-coarse:min-h-11 min-h-9 cursor-pointer rounded-full px-3 text-meta text-muted hover:text-ink"
+            className="absolute right-1 bottom-0 px-3"
           >
             {showPassword ? "Hide" : "Show"}
-          </button>
+          </Button>
         </div>
         <p role="alert" className="font-medium text-danger empty:hidden">{error}</p>
-        <button type="submit" disabled={isBusy} className={`${buttonStyles.primary} mt-1`}>{isBusy ? text.busy : text.button}</button>
+        <Button type="submit" disabled={isBusy} variant="primary" className="mt-1">{isBusy ? text.busy : text.button}</Button>
       </form>
       <p className="mt-6 text-muted">
-        {text.question} <Link href={text.href} className={buttonStyles.quiet}>{text.link}</Link>
+        {text.question} <ButtonLink href={text.href} variant="quiet">{text.link}</ButtonLink>
       </p>
-      <p><Link href="/" className={buttonStyles.quiet}>Continue without an account</Link></p>
+      <p><ButtonLink href="/" variant="quiet">Continue without an account</ButtonLink></p>
     </main>
   );
 }
